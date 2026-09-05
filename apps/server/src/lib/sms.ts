@@ -10,7 +10,7 @@ export async function sendOTPMessage({ to, otp }: { to: string; otp: string }) {
       msg: OTP_TEMPLATE.replace('{otp}', otp),
       priority: '1',
     })
-    const response = await fetch(`http://164.52.195.161/API/SendMsg.aspx?${params.toString()}`)
+    const response = await fetch(`https://api.bulksmsadmin.com/API/SendMsg.aspx?${params.toString()}`)
 
     await response.json()
   } catch {
