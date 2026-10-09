@@ -71,6 +71,49 @@ export async function createPurchaseOrder(c: C, input: CreatePurchaseOrderInput)
   }
 }
 
+/**
+ * Marks a material as purchased without going through Razorpay at all —
+ * skips `createPurchaseOrder` + the webhook entirely. Temporary testing
+ * shortcut so the course flow can be walked end-to-end on mindsai.tech
+ * without a real payment; remove once manual testing is done.
+ */
+export async function skipPurchase(c: C, input: CreatePurchaseOrderInput) {
+  try {
+    const identity = c.get('academyIdentity')!
+    const material = await prisma.courseMaterial.findUnique({ where: { id: input.materialId } })
+    if (!material) return c.json({ error: 'Material not found' }, 404)
+
+    if (material.courseGroup && material.order !== null && material.order > 1) {
+      return c.json({ error: 'This part is unlocked by quiz, not payment' }, 400)
+    }
+
+    const alreadyPaid = await prisma.purchase.findFirst({
+      where: { identity, materialId: material.id, status: 'PAID' },
+    })
+    if (alreadyPaid) return c.json({ error: 'Already purchased' }, 409)
+
+    const amount = material.price || 99
+
+    const purchase = await prisma.purchase.create({
+      data: {
+        identity,
+        materialId: material.id,
+        name: input.name,
+        email: input.email.toLowerCase(),
+        phone: input.phone,
+        reason: input.reason,
+        amount,
+        status: 'PAID',
+        paidAt: new Date(),
+      },
+    })
+
+    return c.json({ success: true, purchaseId: purchase.id })
+  } catch (error) {
+    return c.json({ error: `Failed to skip payment - ${getErrorMessage(error)}` }, 500)
+  }
+}
+
 /** The current visitor's own purchase history. */
 export async function myPurchases(c: C) {
   const identity = c.get('academyIdentity')!

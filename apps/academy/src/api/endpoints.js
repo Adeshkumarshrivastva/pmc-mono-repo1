@@ -19,6 +19,7 @@ export const ENDPOINTS = {
   MATERIAL_DELETE:  (id) => `${API_BASE_URL}/api/materials/${id}`,
 
   CREATE_PURCHASE_ORDER: `${API_BASE_URL}/api/payment/create-order`,
+  SKIP_PURCHASE_ORDER: `${API_BASE_URL}/api/payment/skip-order`,
   MY_PURCHASES:    `${API_BASE_URL}/api/payment/my-purchases`,
   ADMIN_PURCHASES: `${API_BASE_URL}/api/payment/purchases`,
   PAYMENT_STATS:   `${API_BASE_URL}/api/payment/stats`,
@@ -244,6 +245,18 @@ export async function apiCreatePurchaseOrder({ materialId, name, email, phone, r
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || 'Could not start payment');
+  return data;
+}
+
+// Temporary testing shortcut — unlocks the material directly, no Razorpay.
+export async function apiSkipPurchase({ materialId, name, email, phone, reason }) {
+  const res = await fetch(ENDPOINTS.SKIP_PURCHASE_ORDER, {
+    method: 'POST',
+    headers: getIdentityHeaders(),
+    body: JSON.stringify({ materialId, name, email, phone, reason }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Could not skip payment');
   return data;
 }
 

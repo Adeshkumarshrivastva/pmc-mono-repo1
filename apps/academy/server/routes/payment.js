@@ -36,6 +36,29 @@ router.post('/create-order', resolveIdentity, async (req, res) => {
   }
 });
 
+// POST /api/payment/skip-order  — temporary testing shortcut: marks the
+// purchase PAID directly, no Razorpay involved. Remove once testing is done.
+// body: { materialId, name, email, phone, reason }
+router.post('/skip-order', resolveIdentity, async (req, res) => {
+  try {
+    const { materialId, name, email, phone, reason } = req.body;
+    if (!materialId || !name || !email || !phone || !reason)
+      return res.status(400).json({ message: 'Name, email, phone and reason are required' });
+
+    const { ok, status, data } = await callMainApi('/purchases/skip', {
+      method: 'POST',
+      identity: req.identity,
+      body: { materialId, name, email, phone, reason },
+    });
+    if (!ok) return res.status(status).json(data || { message: 'Server error' });
+
+    res.json(data);
+  } catch (err) {
+    console.error('Skip payment error:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // GET /api/payment/my-purchases  — the current visitor's own purchase history
 router.get('/my-purchases', resolveIdentity, async (req, res) => {
   try {

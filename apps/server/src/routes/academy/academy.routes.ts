@@ -8,7 +8,7 @@ import { createCourse, deleteCourse, getCourse, listCourses, updateCourse } from
 import { materialIdInput, uploadMaterialInput } from './materials.input'
 import { deleteMaterial, downloadMaterial, getMaterialAccess, listMaterials, uploadMaterial } from './materials.service'
 import { createPurchaseOrderInput } from './purchases.input'
-import { allPurchases, createPurchaseOrder, myPurchases, purchaseStats } from './purchases.service'
+import { allPurchases, createPurchaseOrder, myPurchases, purchaseStats, skipPurchase } from './purchases.service'
 import { courseGroupInput, finalAssessmentSubmitInput, quizAnswersInput } from './quiz.input'
 import {
   getCourseCertificate,
@@ -97,6 +97,10 @@ export const academyApp = new Hono<{ Variables: HonoContext }>()
   // webhooks.routes.ts confirms it. ---
   .post('/purchases', resolveAcademyIdentity, zValidator('json', createPurchaseOrderInput), async (c) =>
     createPurchaseOrder(c, c.req.valid('json')),
+  )
+  // Temporary testing shortcut — see skipPurchase's doc comment.
+  .post('/purchases/skip', resolveAcademyIdentity, zValidator('json', createPurchaseOrderInput), async (c) =>
+    skipPurchase(c, c.req.valid('json')),
   )
   .get('/purchases/me', resolveAcademyIdentity, async (c) => myPurchases(c))
   .get('/purchases', authMiddleware, requirePermission(['ADMIN']), async (c) => allPurchases(c))

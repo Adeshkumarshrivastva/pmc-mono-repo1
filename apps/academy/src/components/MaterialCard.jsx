@@ -18,7 +18,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import Chip from '@mui/material/Chip';
 
 import {
-  apiCheckAccess, apiCreatePurchaseOrder,
+  apiCheckAccess, apiCreatePurchaseOrder, apiSkipPurchase,
   apiGetQuizQuestions, apiSubmitQuiz,
   ENDPOINTS, withIdentity,
 } from '../api/endpoints';
@@ -112,6 +112,24 @@ function PaymentDialog({ open, material, user, onClose, onPaid, showToast }) {
     }
   };
 
+  // Temporary testing shortcut — unlocks the material without Razorpay.
+  const handleSkip = async () => {
+    const e = validate();
+    if (Object.keys(e).length) { setErrors(e); return; }
+
+    setStage('starting');
+    try {
+      await apiSkipPurchase({ materialId: material._id, ...form });
+      showToast('Unlocked (payment skipped for testing).');
+      onPaid();
+      onClose();
+    } catch (err) {
+      showToast(err.message || 'Could not skip payment', 'error');
+    } finally {
+      setStage(null);
+    }
+  };
+
   if (!material) return null;
 
   return (
@@ -135,12 +153,16 @@ function PaymentDialog({ open, material, user, onClose, onPaid, showToast }) {
             error={!!errors.reason} helperText={errors.reason} fullWidth multiline minRows={2} sx={fieldSx} disabled={!!stage} />
         </Box>
       </DialogContent>
-      <DialogActions sx={{ p: 2.5 }}>
+      <DialogActions sx={{ p: 2.5, flexDirection: 'column', gap: 1 }}>
         <Button onClick={handlePay} disabled={!!stage} fullWidth variant="contained" size="large"
           sx={{ py: 1.3, borderRadius: 2.5, fontWeight: 700, background: GREEN, '&:hover': { background: GREEN_DARK } }}>
           {stage === 'starting' && 'Opening payment…'}
           {stage === 'confirming' && 'Confirming payment…'}
           {!stage && `Pay ₹${material.price} →`}
+        </Button>
+        <Button onClick={handleSkip} disabled={!!stage} fullWidth variant="outlined" size="small"
+          sx={{ borderRadius: 2.5, fontWeight: 700, borderColor: GREEN, color: GREEN }}>
+          Skip payment & continue (testing)
         </Button>
       </DialogActions>
     </Dialog>
