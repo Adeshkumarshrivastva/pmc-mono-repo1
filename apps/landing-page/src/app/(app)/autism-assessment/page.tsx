@@ -5,32 +5,9 @@ const assessmentOptions = [
     title: 'Indian Scale for Assessment of Autism (ISAA)',
     description: [
       <>
-        The <strong>Indian Scale for Assessment of Autism (ISAA)</strong> is a structured assessment tool designed to
-        understand the <strong>severity and characteristics of autism-related difficulties</strong> in children and
-        individuals. It provides a systematic way of assessing areas of functioning that may be affected by Autism
-        Spectrum Disorder (ASD).
-      </>,
-      <>
-        The assessment focuses on key areas such as <strong>social interaction and relationships, communication,
-        emotional responses, repetitive or unusual behaviors, sensory responses, and cognitive or behavioral
-        patterns</strong>. It helps provide a clearer picture of an individual’s strengths, challenges, and level of
-        support that may be required in everyday life.
-      </>,
-      <>
-        ISAA can be useful as part of a <strong>comprehensive autism assessment</strong>, particularly when there are
-        concerns related to communication, social interaction, behavior, sensory responses, or developmental
-        functioning. The assessment may also help professionals understand the level of support and intervention that
-        could be beneficial.
-      </>,
-      <>
-        The ISAA should be <strong>administered and interpreted by a qualified psychologist or trained professional</strong>.
-        The results are considered alongside developmental history, clinical observations, interviews, and other
-        relevant assessments to develop a comprehensive understanding of the individual’s needs.
-      </>,
-      <>
-        The findings can support professionals and families in planning appropriate{' '}
-        <strong>behavioral, developmental, educational, and therapeutic interventions</strong> based on the individual’s
-        specific requirements.
+        The <strong>ISAA</strong> evaluates the <strong>severity and characteristics of autism-related difficulties</strong>,
+        covering social interaction, communication, sensory responses, and behavioral patterns. It helps professionals
+        plan appropriate support and interventions.
       </>,
     ],
   },
@@ -38,31 +15,9 @@ const assessmentOptions = [
     title: 'Childhood Autism Rating Scale (CARS)',
     description: [
       <>
-        The <strong>Childhood Autism Rating Scale (CARS)</strong> is a structured assessment tool used to evaluate
-        behaviors and characteristics associated with <strong>Autism Spectrum Disorder (ASD)</strong>. It helps
-        professionals understand the presence and severity of autism-related characteristics by observing and
-        assessing a child’s behavior across different areas of development and functioning.
-      </>,
-      <>
-        CARS examines several important areas, including <strong>social interaction, communication, emotional responses,
-        imitation, body and object use, adaptation to change, sensory responses, and other behavioral patterns</strong>.
-        It provides a structured profile that can help identify areas of difficulty as well as the level of support a
-        child may require.
-      </>,
-      <>
-        The assessment can be particularly useful when there are concerns regarding <strong>social communication,
-        repetitive behaviors, sensory sensitivities, developmental differences, or difficulties in adapting to everyday
-        situations</strong>.
-      </>,
-      <>
-        CARS is generally used as part of a <strong>comprehensive developmental or psychological evaluation</strong> and
-        should not be considered a standalone diagnostic tool. A qualified psychologist or trained professional
-        interprets the assessment findings along with developmental history, clinical observations, parent or caregiver
-        reports, and other relevant assessments.
-      </>,
-      <>
-        The results can help professionals and families better understand a child’s needs and support the planning of
-        appropriate <strong>behavioral, developmental, educational, and therapeutic interventions</strong>.
+        The <strong>Childhood Autism Rating Scale (CARS)</strong> evaluates behaviors associated with{' '}
+        <strong>Autism Spectrum Disorder</strong> by assessing social interaction, communication, sensory responses,
+        and adaptability. It’s interpreted by a qualified professional as part of a developmental evaluation.
       </>,
     ],
   },
@@ -105,6 +60,12 @@ export default function AutismAssessmentPage() {
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
+              <Link
+                href="/contact-us"
+                className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-accent/90"
+              >
+                Talk with us
+              </Link>
             </article>
           ))}
         </div>

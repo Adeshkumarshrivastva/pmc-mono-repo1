@@ -218,7 +218,6 @@ export default function Navbar({ services }: NavbarProps) {
             <Download className="size-3.5" />
             Get the App
           </button>
-
           {showBookingButton && (
             <Button
               variant="secondary"
@@ -280,7 +279,7 @@ export default function Navbar({ services }: NavbarProps) {
                   <div className="flex flex-wrap gap-2">
                     {EXTERNAL_NAV_ITEMS.map((link) => {
                       const className =
-                        'text-xs font-semibold rounded-full border border-primary-foreground/40 px-2.5 py-0.5 text-primary-foreground/70 hover:text-primary-foreground'
+                        'text-xs font-semibold rounded-full border border-accent-foreground/40 px-2.5 py-0.5 text-accent-foreground/80 hover:text-accent-foreground'
 
                       if (link.external) {
                         return (

@@ -5,24 +5,10 @@ const assessmentOptions = [
     title: 'Vineland Social Maturity Scale (VSMS)',
     description: [
       <>
-        The <strong>Vineland Social Maturity Scale (VSMS)</strong> is a psychological assessment tool used to understand an
-        individual’s <strong>social maturity, adaptive functioning, and everyday life skills</strong>. It helps assess how
-        effectively a person manages age-appropriate activities and interacts with people in their surroundings.
-      </>,
-      <>
-        The assessment covers important areas of daily functioning, including <strong>communication, self-help skills,
-        personal care, social interaction, responsibility, and participation in everyday activities</strong>. It provides a
-        structured understanding of an individual’s strengths and areas where additional guidance or support may be
-        beneficial.
-      </>,
-      <>
-        VSMS can be useful in understanding developmental and adaptive skill levels in children as well as individuals
-        who may require additional support in their daily, social, or educational environment.
-      </>,
-      <>
-        A <strong>qualified psychologist or trained professional</strong> administers and interprets the assessment, using
-        the findings along with other relevant information to develop a better understanding of the individual’s overall
-        functioning and support needs.
+        The <strong>Vineland Social Maturity Scale (VSMS)</strong> assesses an individual’s{' '}
+        <strong>social maturity, adaptive functioning, and everyday life skills</strong> — including communication,
+        self-help, and social interaction. It’s administered by a qualified psychologist to understand developmental
+        strengths and support needs.
       </>,
     ],
   },
@@ -30,26 +16,9 @@ const assessmentOptions = [
     title: 'Malin’s Intelligence Scale for Indian Children (MISIC)',
     description: [
       <>
-        The <strong>Malin’s Intelligence Scale for Indian Children (MISIC)</strong> is an individually administered
-        psychological assessment designed to understand a child’s <strong>cognitive abilities, thinking skills, and
-        learning potential</strong>. It provides a structured profile of different areas of intellectual functioning and
-        helps professionals understand how a child processes and responds to different types of tasks.
-      </>,
-      <>
-        The assessment can provide insights into areas such as <strong>verbal reasoning, comprehension, memory,
-        problem-solving, attention, and other cognitive abilities</strong>. The results may help identify a child’s
-        <strong> strengths as well as areas where additional academic, developmental, or psychological support may be
-        beneficial</strong>.
-      </>,
-      <>
-        MISIC can be used as part of a broader psychological or developmental assessment, particularly when there are
-        concerns related to <strong>learning, academic performance, cognitive development, or overall intellectual
-        functioning</strong>.
-      </>,
-      <>
-        The assessment should be <strong>administered and interpreted by a qualified psychologist or trained
-        professional</strong>. Results are considered alongside the child’s developmental history, educational background,
-        observations, and other relevant assessments to develop a more comprehensive understanding of the child’s needs.
+        <strong>MISIC</strong> is an individually administered assessment that evaluates a child’s{' '}
+        <strong>cognitive abilities</strong>, including verbal reasoning, memory, and problem-solving. It helps identify
+        learning strengths and support needs, and is interpreted by a qualified psychologist.
       </>,
     ],
   },
@@ -95,6 +64,12 @@ export default function IQAssessmentPage() {
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>
+                <Link
+                  href="/contact-us"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-accent/90"
+                >
+                  Talk with us
+                </Link>
               </article>
             )
           })}

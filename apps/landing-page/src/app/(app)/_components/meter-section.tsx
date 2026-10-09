@@ -15,7 +15,7 @@ export default function MeterSection({ data }: MeterSectionProps) {
     <section className="w-full bg-accent">
       <div className="px-4 py-8 sm:px-6 sm:py-8 md:px-8 md:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-16">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center text-[clamp(1.5rem,2.3vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary sm:mb-12">
+          <h2 className="mb-8 text-center text-[clamp(1.875rem,3vw,3rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary sm:mb-12">
             Our Next Generation Psychodiagnostic Services
           </h2>
 

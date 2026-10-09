@@ -5,25 +5,9 @@ const assessmentOptions = [
     title: 'Conners 3 (Long Form)',
     description: [
       <>
-        The <strong>Conners 3 (Long Form)</strong> is a comprehensive behavioral assessment used to understand symptoms
-        and behaviors commonly associated with <strong>Attention-Deficit/Hyperactivity Disorder (ADHD)</strong> in
-        children and adolescents. It provides a detailed view of attention, impulsivity, hyperactivity, and other
-        behavioral and emotional concerns that may affect a child’s daily functioning.
-      </>,
-      <>
-        The assessment can provide insights into areas such as <strong>inattention, hyperactivity and impulsivity,
-        executive functioning, learning difficulties, peer relationships, and emotional or behavioral concerns</strong>.
-        It may also help identify patterns of behavior across different settings and highlight areas where further
-        evaluation or support may be beneficial.
-      </>,
-      <>
-        Conners 3 is generally used as part of a <strong>comprehensive psychological or behavioral assessment</strong> and
-        is not intended to establish a diagnosis on its own. A qualified psychologist or trained professional
-        interprets the results along with clinical history, observations, interviews, and other relevant information.
-      </>,
-      <>
-        The findings can help professionals develop a better understanding of a child’s behavioral and functional needs
-        and guide appropriate <strong>academic, behavioral, psychological, or developmental support</strong>.
+        The <strong>Conners 3 (Long Form)</strong> is a comprehensive behavioral assessment that evaluates symptoms of{' '}
+        <strong>ADHD</strong> in children and adolescents, including attention, impulsivity, and hyperactivity. It’s
+        interpreted by a qualified professional as part of a broader evaluation.
       </>,
     ],
   },
@@ -31,30 +15,9 @@ const assessmentOptions = [
     title: 'Vanderbilt Assessment Scale',
     description: [
       <>
-        The <strong>Vanderbilt Assessment Scale</strong> is a structured behavioral assessment used to evaluate symptoms
-        commonly associated with <strong>Attention-Deficit/Hyperactivity Disorder (ADHD)</strong> in children. It helps
-        gather information about a child’s attention, activity level, behavior, and emotional functioning across
-        everyday settings.
-      </>,
-      <>
-        The scale assesses areas such as <strong>inattention, hyperactivity and impulsivity</strong>, along with other
-        behavioral and emotional concerns that may affect a child’s <strong>academic performance, relationships,
-        classroom behavior, and daily activities</strong>. It may also provide information about difficulties such as
-        oppositional behavior, conduct-related concerns, anxiety, or mood-related symptoms.
-      </>,
-      <>
-        The Vanderbilt Assessment Scale is typically completed by <strong>parents and/or teachers</strong>, providing
-        valuable observations of the child’s behavior in different environments. This can help professionals understand
-        whether certain behaviors are occurring consistently across settings.
-      </>,
-      <>
-        The assessment is generally used as part of a <strong>comprehensive ADHD and behavioral evaluation</strong> and
-        should not be considered a standalone diagnostic test. A qualified psychologist or other trained professional
-        interprets the results along with clinical history, interviews, observations, and other relevant assessments.
-      </>,
-      <>
-        The findings can help identify areas of concern and support the development of appropriate{' '}
-        <strong>academic, behavioral, psychological, or developmental interventions</strong> tailored to the child’s needs.
+        The <strong>Vanderbilt Assessment Scale</strong> gathers parent and teacher observations of a child’s{' '}
+        <strong>attention, activity level, and behavior</strong> across settings to evaluate ADHD symptoms. It’s used
+        alongside clinical history as part of a comprehensive evaluation.
       </>,
     ],
   },
@@ -97,6 +60,12 @@ export default function ADHDAssessmentPage() {
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
+              <Link
+                href="/contact-us"
+                className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-accent/90"
+              >
+                Talk with us
+              </Link>
             </article>
           ))}
         </div>

@@ -7,7 +7,7 @@ type ShareButtonProps = {
 export default function ShareButton({ url, title, className }: ShareButtonProps) {
   return (
     <a href={url} title={title} className={className}>
-      Share with your Friend
+      Mind Games
     </a>
   )
 }

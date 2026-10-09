@@ -192,7 +192,7 @@ export default async function HomePage() {
         <ServicesSection data={servicesSection} services={services.docs} />
         {/* <PackagesSection data={packagesSection} /> */}
         <MindCheckSection data={meterSection} />
-        <CardSection data={cardSection} />
+        {/* <CardSection data={cardSection} /> */}
         <SouvenirSection souvenir={(souvenirs.docs[0] as import('@/payload/types').Souvenir) ?? null} />
         <NewsSection data={newsSection} news={flattenNews(topNews.docs).slice(0, 3)} />
         <WebinarsSection data={webinarsSection} webinars={webinars.docs} />

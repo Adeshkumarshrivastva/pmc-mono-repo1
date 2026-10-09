@@ -12,7 +12,7 @@ import { Combobox } from '@/components/ui/combo-box'
 import { Marquee } from '@/components/ui/marquee'
 import type { Home } from '@/payload/types'
 import { cn, CURRENCY_CONFIG } from '@/lib/utils'
-import { getFileUrl, fetchPublicExperts, isExpertOnline, type Expert } from '@/lib/experts'
+import { getFileUrl, fetchPublicExperts, type Expert } from '@/lib/experts'
 import { getURLFromMedia } from '@/payload/utils'
 
 type FilterState = {
@@ -85,12 +85,12 @@ function ExpertGrid({ expert }: { expert: ExpertWithRelations }) {
               </div>
             </div>
 
-            {isExpertOnline(expert.availability) ? (
+            {/* {isExpertOnline(expert.availability) ? (
               <div className="flex w-fit items-center gap-1 bg-primary/10 px-2 py-1 rounded-full mb-1">
                 <div className="size-2 bg-primary rounded-full animate-pulse"></div>
                 <div className="text-xs font-medium text-primary">Online</div>
               </div>
-            ) : null}
+            ) : null} */}
 
             {experienceInYears ? (
               <div className="text-xs text-slate-500 mb-1">

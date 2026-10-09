@@ -5,26 +5,10 @@ const assessmentOptions = [
     title: 'TCI – Temperament and Character Inventory',
     description: [
       <>
-        The <strong>Temperament and Character Inventory (TCI)</strong> is a personality assessment designed to
-        understand an individual’s <strong>temperament, character, and patterns of personality functioning</strong>. It
-        provides a detailed profile of how a person typically responds to experiences, interacts with others, manages
-        emotions, and approaches different situations.
-      </>,
-      <>
-        The TCI examines important personality dimensions related to <strong>temperament and character development</strong>,
-        providing insights into areas such as emotional responses, behavioral tendencies, self-regulation,
-        interpersonal functioning, and personal values.
-      </>,
-      <>
-        The assessment can help professionals develop a deeper understanding of an individual’s{' '}
-        <strong>personality strengths, behavioral patterns, coping styles, and areas that may benefit from further
-        support or psychological intervention</strong>.
-      </>,
-      <>
-        TCI is generally used as part of a broader <strong>psychological or personality assessment</strong> and should be
-        interpreted by a qualified psychologist or trained professional. The results are considered together with
-        clinical history, interviews, observations, and other relevant assessments for a more comprehensive
-        understanding of the individual’s personality and functioning.
+        The <strong>Temperament and Character Inventory (TCI)</strong> assesses an individual’s{' '}
+        <strong>temperament, character, and personality patterns</strong> — including emotional responses,
+        self-regulation, and interpersonal functioning. It’s interpreted by a qualified psychologist as part of a
+        broader personality assessment.
       </>,
     ],
   },
@@ -32,26 +16,10 @@ const assessmentOptions = [
     title: 'International Personality Disorder Examination (IPDE)',
     description: [
       <>
-        The <strong>International Personality Disorder Examination (IPDE)</strong> is a structured clinical assessment
-        used to evaluate <strong>personality characteristics and patterns of functioning</strong> that may be associated
-        with personality disorders. It provides a systematic framework for understanding long-standing patterns in an
-        individual’s thoughts, emotions, relationships, and behavior.
-      </>,
-      <>
-        The assessment explores different areas of personality functioning, including <strong>interpersonal
-        relationships, emotional regulation, self-image, impulse control, behavioral patterns, and ways of responding
-        to different situations</strong>. It can help professionals identify persistent patterns that may affect an
-        individual’s personal, social, or occupational functioning.
-      </>,
-      <>
-        IPDE may be used as part of a <strong>comprehensive psychological or psychiatric evaluation</strong>,
-        particularly when there are concerns regarding long-standing interpersonal difficulties, emotional
-        instability, behavioral patterns, or personality-related concerns.
-      </>,
-      <>
-        The assessment should be <strong>administered and interpreted by a qualified mental health professional</strong>.
-        Findings are considered alongside clinical interviews, personal history, behavioral observations, and other
-        relevant psychological assessments to develop a comprehensive understanding of the individual.
+        The <strong>IPDE</strong> is a structured clinical assessment of{' '}
+        <strong>long-standing personality patterns</strong>, including interpersonal relationships, emotional
+        regulation, and impulse control. It’s used by mental health professionals when evaluating personality-related
+        concerns.
       </>,
     ],
   },
@@ -94,6 +62,12 @@ export default function PersonalityAssessmentPage() {
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
+              <Link
+                href="/contact-us"
+                className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-accent/90"
+              >
+                Talk with us
+              </Link>
             </article>
           ))}
         </div>

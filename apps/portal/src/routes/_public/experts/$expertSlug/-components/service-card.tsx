@@ -39,13 +39,15 @@ export function ServiceCard({
           const ServiceIcon = modeConfig.icon
 
           return (
-            <div
+            <button
               key={mode}
-              className="flex items-center gap-1 px-2 py-1 bg-muted/50 border border-border rounded-md text-sm"
+              type="button"
+              onClick={onBook}
+              className="flex items-center gap-1 px-2 py-1 bg-muted/50 border border-border rounded-md text-sm hover:bg-muted hover:border-primary/40 transition-colors"
             >
               <ServiceIcon className="w-3 h-3 text-muted-foreground" />
               <span className="text-foreground">{modeConfig.label}</span>
-            </div>
+            </button>
           )
         })}
       </div>
