@@ -126,6 +126,9 @@ export default function Navbar({ services }: NavbarProps) {
   const showBookingButton =
     pathname === '/' || SHOW_BOOKING_BUTTON_ON_ROUTES.some((route) => route !== '/' && pathname.startsWith(route))
 
+  const portalPath =
+    typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:5173' : '/portal'
+
   return (
     <header className="sticky top-0 z-50 bg-primary text-primary-foreground shadow" style={{ height: NAVBAR_HEIGHT }}>
       <nav className="flex items-center justify-between h-full px-4 py-2 mx-auto">
@@ -226,9 +229,9 @@ export default function Navbar({ services }: NavbarProps) {
               className="shrink-0 whitespace-nowrap"
               onClick={() => {
                 if (isUserLoggedIn) {
-                  window.location.href = `/portal`
+                  window.location.href = portalPath
                 } else {
-                  window.location.href = `/portal/login`
+                  window.location.href = `${portalPath}/login`
                 }
               }}
             >
@@ -335,6 +338,18 @@ export default function Navbar({ services }: NavbarProps) {
                       Get the App
                     </button>
                   </div>
+                  <div className="text-lg pt-4">
+                    <Button
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => {
+                        setSheetOpen(false)
+                        window.location.href = isUserLoggedIn ? portalPath : `${portalPath}/login`
+                      }}
+                    >
+                      {isUserLoggedIn ? 'DASHBOARD' : 'SIGN IN'}
+                    </Button>
+                  </div>
                 </div>
               </SheetDescription>
             </SheetHeader>
@@ -430,7 +445,7 @@ function ServicesMenu({ services, isActive }: { services: Service[]; isActive: b
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Filter main services (those without parent)
-  const mainServices = services.filter(service => !service.parent)
+  const mainServices = services.filter((service) => !service.parent)
 
   const clearTimers = () => {
     if (openTimeoutRef.current) clearTimeout(openTimeoutRef.current)
