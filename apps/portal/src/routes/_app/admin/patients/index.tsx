@@ -53,7 +53,6 @@ const columns: ColumnDef<PatientData>[] = [
     },
   },
 ]
-
 export const Route = createFileRoute('/_app/admin/patients/')({
   component: AdminPatientsPage,
   pendingComponent: () => {
@@ -65,7 +64,6 @@ export const Route = createFileRoute('/_app/admin/patients/')({
     )
   },
 })
-
 function AdminPatientsPage() {
   const [filter, setFilter] = useState<'all' | 'day' | 'week' | 'month'>('all')
 
@@ -74,15 +72,12 @@ function AdminPatientsPage() {
     queryFn: async () => {
       const query = filter === 'all' ? {} : { filter }
       const response = await honoClient.server.patient.patients.$get({ query })
-
       if (!response.ok) {
         throw new Error('Failed to fetch patients')
       }
-
       return (await response.json()) as PatientsResponse
     },
   })
-
   return (
     <div className="container mx-auto py-8">
       <div className="mb-8 flex items-center justify-between">
@@ -105,7 +100,6 @@ function AdminPatientsPage() {
           </Select>
         </div>
       </div>
-
       {match(getAllPatientsQuery)
         .returnType<React.ReactNode>()
         .with({ status: 'pending' }, () => <TableSkeleton rows={10} columns={6} />)

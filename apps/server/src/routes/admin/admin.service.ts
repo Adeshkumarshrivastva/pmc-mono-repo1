@@ -346,6 +346,7 @@ export async function getExpertAvailability(c: C, expertId: string) {
         startTime: true,
         endTime: true,
         isActive: true,
+        mode: true,
       },
     })
 
@@ -355,6 +356,7 @@ export async function getExpertAvailability(c: C, expertId: string) {
       const ranges = dayAvailability.map((a) => ({
         startMinutes: dateToMinutes(a.startTime),
         endMinutes: dateToMinutes(a.endTime),
+        mode: a.mode,
       }))
 
       return {
@@ -404,6 +406,7 @@ export async function updateExpertAvailability(c: C, expertId: string, input: Up
           startTime,
           endTime,
           isActive: true,
+          mode: range.mode ?? null,
         }
       }),
     )

@@ -25,6 +25,7 @@ const slotSchema = z
     },
     { message: 'Invalid slot datetime' },
   )
+const modeSchema = z.enum(['IN_PERSON', 'VIRTUAL'])
 
 const today = dayjs()
 
@@ -63,6 +64,14 @@ export function useBooking() {
     parse: (value) => {
       const parsedSlot = slotSchema.safeParse(value)
       return parsedSlot.success ? parsedSlot.data : null
+    },
+    defaultValue: null,
+  })
+
+  const [serviceMode, setServiceMode] = useQueryState('serviceMode', {
+    parse: (value) => {
+      const parsedMode = modeSchema.safeParse(value)
+      return parsedMode.success ? parsedMode.data : null
     },
     defaultValue: null,
   })
@@ -108,6 +117,16 @@ export function useBooking() {
     }
   }
 
+  const getSelectedMode = () => serviceMode
+
+  const setSelectedMode = (newMode: 'IN_PERSON' | 'VIRTUAL' | null) => {
+    if (serviceMode !== newMode) {
+      setServiceMode(newMode)
+      // slots differ by mode, so a previously picked slot may no longer be valid
+      setSelectedSlot(null)
+    }
+  }
+
   return {
     month,
     year,
@@ -117,5 +136,7 @@ export function useBooking() {
     setSelectedDate,
     getSelectedSlot,
     setSelectedSlot,
+    getSelectedMode,
+    setSelectedMode,
   }
 }

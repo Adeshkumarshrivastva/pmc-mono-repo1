@@ -107,6 +107,8 @@ export type ExpertSearchResponse = Prisma.ExpertGetPayload<{
 export const expertMonthlyAvailableSlotsQuery = z.object({
   month: z.coerce.number().min(1).max(12),
   year: z.coerce.number(),
+  // when provided, only ranges available for this mode (or ranges with no mode restriction) are returned
+  mode: z.enum(['IN_PERSON', 'VIRTUAL']).optional(),
 })
 
 export type ExpertMonthlyAvailableSlotsQuery = z.infer<typeof expertMonthlyAvailableSlotsQuery>

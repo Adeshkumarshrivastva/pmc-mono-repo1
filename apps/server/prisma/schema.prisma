@@ -156,19 +156,23 @@ enum DayOfWeek {
 }
 
 model ExpertAvailability {
-  id           String    @id @default(auto()) @map("_id") @db.ObjectId
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  expert       Expert    @relation(fields: [expertId], references: [id])
-  expertId     String    @db.ObjectId
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  expert       Expert       @relation(fields: [expertId], references: [id])
+  expertId     String       @db.ObjectId
   dayOfTheWeek DayOfWeek
   // isActive is used to provide a toggle button to show whether is availability
   // is active or not, instead of deleting the availability, expert can toggle its state
-  isActive     Boolean   @default(true)
+  isActive     Boolean      @default(true)
   // both startTime and endTime are the utc time value for the hour and minute of the day
   // the date would be 1 Jan 2025
   startTime    DateTime
   endTime      DateTime
+  // null means this range applies regardless of booking mode (in-person or virtual)
+  // a specific mode restricts this range to only that mode, letting the same expert
+  // have different hours for in-clinic vs virtual sessions
+  mode         ServiceMode?
 
   @@index([expertId, dayOfTheWeek, startTime, endTime])
 }

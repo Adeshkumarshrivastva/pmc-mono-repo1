@@ -60,11 +60,13 @@ function ExpertServiceBookingPage() {
   const { service, user, patient } = Route.useLoaderData()
   const [mode, setMode] = useState<BookingMode>({ type: 'select_slot' })
 
-  const { month, year } = useBooking()
+  const { month, year, getSelectedMode } = useBooking()
+
+  const serviceMode = getSelectedMode() ?? service.availableModes[0]
 
   const getMonthlyAvailableSlotsQuery = useQuery({
-    queryKey: ['monthly-available-slots', month, year],
-    queryFn: () => fetchMonthlyAvailableSlots(expertSlug, serviceSlug, year, month),
+    queryKey: ['monthly-available-slots', month, year, serviceMode],
+    queryFn: () => fetchMonthlyAvailableSlots(expertSlug, serviceSlug, year, month, serviceMode),
   })
 
   return (
@@ -93,6 +95,7 @@ function ExpertServiceBookingPage() {
                   <div className="w-full h-full flex flex-col xl:max-w-sm xl:rounded-r-xl">
                     <AvailableSlots
                       getMonthlyAvailableSlotsQuery={getMonthlyAvailableSlotsQuery}
+                      availableModes={service.availableModes}
                       onNext={() => {
                         if (!user || !user.phoneNumber) {
                           setMode({ type: 'verify_identity' })
@@ -182,10 +185,16 @@ async function fetchExpertService(expertSlug: string, serviceSlug: string) {
   return service
 }
 
-async function fetchMonthlyAvailableSlots(expertSlug: string, serviceSlug: string, year: number, month: number) {
+async function fetchMonthlyAvailableSlots(
+  expertSlug: string,
+  serviceSlug: string,
+  year: number,
+  month: number,
+  mode: 'IN_PERSON' | 'VIRTUAL',
+) {
   const res = await honoClient.server.experts[':expertSlug']['monthly-available-slots'][':serviceSlug'].$get({
     param: { expertSlug, serviceSlug },
-    query: { year: `${year}`, month: `${month}` },
+    query: { year: `${year}`, month: `${month}`, mode },
   })
 
   if (!res.ok) {

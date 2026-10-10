@@ -13,7 +13,8 @@ import { Separator } from '@/components/ui/separator'
 import { useBooking } from '../-hooks/use-booking'
 import { cn } from '@/lib/utils'
 import dayjs from '@/lib/dayjs'
-import type { MonthlyAvailableSlots } from '@/lib/booking'
+import type { MonthlyAvailableSlots, BookingLocation } from '@/lib/booking'
+import { SERVICE_MODE_CONFIG } from '@/lib/service'
 
 const WEEKDAYS = [
   { index: 1, label: 'Monday' },
@@ -28,13 +29,16 @@ const WEEKDAYS = [
 type AvailableSlotsProps = {
   onNext: () => void
   getMonthlyAvailableSlotsQuery: UseQueryResult<MonthlyAvailableSlots>
+  availableModes: BookingLocation[]
 }
 
-export default function AvailableSlots({ onNext, getMonthlyAvailableSlotsQuery }: AvailableSlotsProps) {
-  const { getSelectedDate, getSelectedSlot, setSelectedSlot, setSelectedDate } = useBooking()
+export default function AvailableSlots({ onNext, getMonthlyAvailableSlotsQuery, availableModes }: AvailableSlotsProps) {
+  const { getSelectedDate, getSelectedSlot, setSelectedSlot, setSelectedDate, getSelectedMode, setSelectedMode } =
+    useBooking()
 
   const selectedDate = getSelectedDate()
   const selectedSlot = getSelectedSlot()
+  const selectedMode = getSelectedMode() ?? availableModes[0]
 
   const handleSelectedSlot = (startTime: number) => {
     const selectedSlot = minutesToDate(utcMinutesToLocalMinutes(startTime), selectedDate)
@@ -97,6 +101,31 @@ export default function AvailableSlots({ onNext, getMonthlyAvailableSlotsQuery }
       return (
         <div className="flex flex-col h-full">
           <div className="h-full flex-1 p-6 flex flex-col space-y-4 xl:overflow-hidden">
+            {availableModes.length > 1 ? (
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Mode</label>
+                <div className="flex gap-2">
+                  {availableModes.map((availableMode) => {
+                    const config = SERVICE_MODE_CONFIG[availableMode]
+                    const Icon = config.icon
+                    const isSelected = selectedMode === availableMode
+                    return (
+                      <Button
+                        key={availableMode}
+                        type="button"
+                        size="sm"
+                        variant={isSelected ? 'default' : 'outline'}
+                        className="flex-1"
+                        onClick={() => setSelectedMode(availableMode)}
+                      >
+                        <Icon className="size-4" />
+                        {config.label}
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : null}
             <div className="space-y-2">
               <label htmlFor="slot-day" className="text-sm font-medium">
                 Select day

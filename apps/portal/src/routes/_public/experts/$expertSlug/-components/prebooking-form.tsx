@@ -9,7 +9,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { BOOKING_LOCATION } from '@/lib/booking'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { honoClient, type HonoClient } from '@/lib/hono-client'
 import { getErrorMessage, invariant } from '@/lib/utils'
 import { useBooking } from '../-hooks/use-booking'
@@ -36,14 +35,18 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
   invariant(service.expertId, 'expert Id must be present')
 
   const navigate = useNavigate()
-  const { getSelectedSlot } = useBooking()
+  const { getSelectedSlot, getSelectedMode } = useBooking()
 
   const selectedSlot = getSelectedSlot()
   invariant(selectedSlot, 'selectedSlot must be present')
 
+  // mode was already chosen on the slot-selection step (when more than one mode is available),
+  // since available slots differ by mode - it must stay fixed here to match what was fetched
+  const selectedMode = getSelectedMode() ?? service.availableModes[0]
+
   const form = useForm({
     defaultValues: {
-      serviceMode: service.availableModes[0],
+      serviceMode: selectedMode,
       patientName: patientName || '',
       patientEmail: patientEmail || '',
     },
@@ -168,36 +171,19 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
             )
           }}
         />
-        {service.availableModes.length > 1 && (
-          <FormField
-            name="serviceMode"
-            render={({ field }) => {
-              return (
-                <FormItem>
-                  <FormLabel>Mode</FormLabel>
-                  <FormControl>
-                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col">
-                      {service.availableModes.map((mode) => {
-                        const Icon = SERVICE_MODE_CONFIG[mode].icon
-                        return (
-                          <FormItem key={SERVICE_MODE_CONFIG[mode].value} className="flex items-center gap-3">
-                            <FormControl>
-                              <RadioGroupItem value={SERVICE_MODE_CONFIG[mode].value} />
-                            </FormControl>
-                            <FormLabel className="font-normal flex items-center gap-2">
-                              {Icon && <Icon className="size-4" />}
-                              {SERVICE_MODE_CONFIG[mode].label}
-                            </FormLabel>
-                          </FormItem>
-                        )
-                      })}
-                    </RadioGroup>
-                  </FormControl>
-                </FormItem>
-              )
-            }}
-          />
-        )}
+        {service.availableModes.length > 1 &&
+          (() => {
+            const Icon = SERVICE_MODE_CONFIG[selectedMode].icon
+            return (
+              <div>
+                <div className="text-sm font-medium mb-2">Mode</div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  {Icon && <Icon className="size-4" />}
+                  {SERVICE_MODE_CONFIG[selectedMode].label}
+                </div>
+              </div>
+            )
+          })()}
 
         {/* TODO: Render Custom Form Fields of Service */}
 

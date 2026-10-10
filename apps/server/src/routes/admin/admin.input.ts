@@ -76,6 +76,8 @@ export const updateAvailabilityInput = z.object({
         z.object({
           startMinutes: z.number(),
           endMinutes: z.number(),
+          // null/omitted means this range applies to every booking mode
+          mode: z.enum(['IN_PERSON', 'VIRTUAL']).nullable().optional(),
         }),
       ),
     }),

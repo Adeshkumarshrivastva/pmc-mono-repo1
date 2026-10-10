@@ -3,7 +3,7 @@ import { prisma } from '../../lib/db'
 import dayjs from '../../lib/dayjs'
 import type { CreateBookingInput } from './booking.input'
 import { DAY_MAP } from '../../lib/booking'
-import { DayOfWeek } from '../../generated/prisma'
+import { DayOfWeek, ServiceMode } from '../../generated/prisma'
 import { dateToMinutes } from '../../lib/date'
 import { razorpayInstance } from '../../lib/razorpay'
 import { handlePostBooking } from '../../lib/post-booking'
@@ -93,7 +93,7 @@ export async function createBooking(c: C, input: CreateBookingInput) {
   const startDateTime = new Date(input.startDateTime)
   const endDateTime = dayjs(startDateTime).add(service.durationInMinutes, 'minutes').toDate()
 
-  const slotCheck = await isSlotAvailable(expert.id, startDateTime, endDateTime)
+  const slotCheck = await isSlotAvailable(expert.id, startDateTime, endDateTime, input.mode)
   if (!slotCheck.isAvailable) {
     return c.json({ error: slotCheck.reason || 'Slot not available' }, 404)
   }
@@ -369,6 +369,7 @@ async function isSlotAvailable(
   expertId: string,
   startDateTime: Date,
   endDateTime: Date,
+  mode: ServiceMode,
 ): Promise<{ isAvailable: boolean; reason?: string }> {
   const now = dayjs().utc()
 
@@ -387,6 +388,7 @@ async function isSlotAvailable(
       expertId,
       dayOfTheWeek,
       isActive: { not: false },
+      OR: [{ mode: null }, { mode }],
     },
     select: {
       startTime: true,

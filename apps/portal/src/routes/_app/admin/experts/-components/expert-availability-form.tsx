@@ -36,10 +36,17 @@ const DAY_LABELS: { index: DayIndex; label: string }[] = [
   { index: 0, label: 'Sunday' },
 ]
 
+const MODE_OPTIONS: { value: 'ALL' | 'IN_PERSON' | 'VIRTUAL'; label: string }[] = [
+  { value: 'ALL', label: 'All modes' },
+  { value: 'IN_PERSON', label: 'In Clinic' },
+  { value: 'VIRTUAL', label: 'Virtual' },
+]
+
 const timeRangeSchema = z
   .object({
     startMinutes: z.number(),
     endMinutes: z.number(),
+    mode: z.enum(['IN_PERSON', 'VIRTUAL']).nullable().optional(),
   })
   .refine((val) => val.endMinutes > val.startMinutes, {
     message: 'End time must be after start time',
@@ -53,16 +60,22 @@ const dayAvailabilitySchema = z
   })
   .refine(
     (val) => {
-      const sorted = [...val.ranges].sort((a, b) => a.startMinutes - b.startMinutes)
-      for (let i = 1; i < sorted.length; i++) {
-        if (sorted[i].startMinutes < sorted[i - 1].endMinutes) {
-          return false
+      // ranges only conflict if they could apply to the same mode (one of them is "all modes", or they share a mode)
+      for (let i = 0; i < val.ranges.length; i++) {
+        for (let j = i + 1; j < val.ranges.length; j++) {
+          const a = val.ranges[i]
+          const b = val.ranges[j]
+          const sameMode = !a.mode || !b.mode || a.mode === b.mode
+          const timeOverlaps = a.startMinutes < b.endMinutes && b.startMinutes < a.endMinutes
+          if (sameMode && timeOverlaps) {
+            return false
+          }
         }
       }
       return true
     },
     {
-      message: 'Time ranges must not overlap for a given day',
+      message: 'Time ranges must not overlap for the same mode on a given day',
       path: ['ranges'],
     },
   )
@@ -175,7 +188,7 @@ function DayAvailabilityField({ dayIndex, dayLabel, form }: DayAvailabilityField
             variant="outline"
             size="icon"
             onClick={() => {
-              rangesField.append({ startMinutes: 270, endMinutes: 690 })
+              rangesField.append({ startMinutes: 270, endMinutes: 690, mode: null })
             }}
           >
             <CirclePlusIcon className="size-4" />
@@ -237,6 +250,37 @@ function DayAvailabilityField({ dayIndex, dayLabel, form }: DayAvailabilityField
                       <SelectContent>
                         {TIME_OPTIONS.map((opt) => (
                           <SelectItem key={opt.value} value={String(opt.value)}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name={`days.${dayIndex}.ranges.${rangeIndex}.mode`}
+              render={({ field }) => (
+                <FormItem className="w-32">
+                  <FormLabel className="text-xs">Mode</FormLabel>
+                  <FormControl>
+                    <Select
+                      value={field.value ?? 'ALL'}
+                      onValueChange={(val) => {
+                        field.onChange(val === 'ALL' ? null : val)
+                        void form.trigger(`days.${dayIndex}`)
+                      }}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="Mode" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {MODE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
                             {opt.label}
                           </SelectItem>
                         ))}

@@ -219,7 +219,7 @@ export async function getExpertMonthlyAvailableSlots(
   query: ExpertMonthlyAvailableSlotsQuery,
 ) {
   try {
-    const { month, year } = query
+    const { month, year, mode } = query
 
     const expert = await prisma.expert.findFirst({
       where: { slug: expertSlug, isDeleted: false },
@@ -259,6 +259,7 @@ export async function getExpertMonthlyAvailableSlots(
           startTime: true,
           endTime: true,
           isActive: true,
+          mode: true,
         },
       }),
 
@@ -298,6 +299,8 @@ export async function getExpertMonthlyAvailableSlots(
     const weeklyTemplate: TimeRange[][] = Array.from({ length: 7 }, () => [])
 
     weeklySchedule.forEach((schedule) => {
+      if (schedule.mode && mode && schedule.mode !== mode) return
+
       const dayIndex = DAY_MAP[schedule.dayOfTheWeek]
       const start = dateToMinutes(schedule.startTime)
       const end = dateToMinutes(schedule.endTime)
