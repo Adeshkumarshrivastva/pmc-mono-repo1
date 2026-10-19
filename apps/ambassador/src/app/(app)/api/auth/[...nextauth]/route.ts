@@ -10,11 +10,13 @@ import { BASE_PATH } from '@/lib/base-path'
 // The portal is served on more than one domain, so AUTH_URL can't pin the host —
 // rebuild the URL from what nginx forwards instead.
 function toPublicRequest(req: NextRequest) {
-  const url = new URL(req.url)
+  const internal = new URL(req.url)
   const host = firstValue(req.headers.get('x-forwarded-host') ?? req.headers.get('host'))
   const proto = firstValue(req.headers.get('x-forwarded-proto'))
-  if (host) url.host = host
-  if (proto) url.protocol = `${proto}:`
+  // Built from scratch rather than by assigning url.host: that setter keeps the
+  // old port (:3000) when the new host has none.
+  const origin = `${proto ? `${proto}:` : internal.protocol}//${host ?? internal.host}`
+  const url = new URL(`${internal.pathname}${internal.search}`, origin)
   if (BASE_PATH && !url.pathname.startsWith(`${BASE_PATH}/`)) {
     url.pathname = `${BASE_PATH}${url.pathname}`
   }
