@@ -2,16 +2,28 @@ import { NextRequest } from 'next/server'
 import { handlers } from '@/server/auth'
 import { BASE_PATH } from '@/lib/base-path'
 
-// Next.js strips its base path from route-handler request URLs, but Auth.js
-// matches the request path against its own `basePath` — which has to include
-// the prefix so the URLs it generates (OAuth redirect_uri, sign-in redirects)
-// point back into this app. Put the prefix back before handing the request over.
-function withBasePathUrl(req: NextRequest) {
+// Auth.js builds its redirect and callback URLs from the request URL, but in a
+// route handler that URL is not the public one:
+// - Next.js strips its base path from it, while Auth.js matches the path against
+//   its own `basePath` (which includes the prefix so those URLs point back here);
+// - behind nginx its host is the container's own (e.g. 0.0.0.0:3000).
+// The portal is served on more than one domain, so AUTH_URL can't pin the host —
+// rebuild the URL from what nginx forwards instead.
+function toPublicRequest(req: NextRequest) {
   const url = new URL(req.url)
-  if (!BASE_PATH || url.pathname.startsWith(`${BASE_PATH}/`)) return req
-  url.pathname = `${BASE_PATH}${url.pathname}`
+  const host = firstValue(req.headers.get('x-forwarded-host') ?? req.headers.get('host'))
+  const proto = firstValue(req.headers.get('x-forwarded-proto'))
+  if (host) url.host = host
+  if (proto) url.protocol = `${proto}:`
+  if (BASE_PATH && !url.pathname.startsWith(`${BASE_PATH}/`)) {
+    url.pathname = `${BASE_PATH}${url.pathname}`
+  }
   return new NextRequest(url, req)
 }
 
-export const GET = (req: NextRequest) => handlers.GET(withBasePathUrl(req))
-export const POST = (req: NextRequest) => handlers.POST(withBasePathUrl(req))
+function firstValue(header: string | null) {
+  return header?.split(',')[0]?.trim() || null
+}
+
+export const GET = (req: NextRequest) => handlers.GET(toPublicRequest(req))
+export const POST = (req: NextRequest) => handlers.POST(toPublicRequest(req))
