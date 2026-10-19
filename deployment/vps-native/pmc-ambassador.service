@@ -1,0 +1,40 @@
+# apps/ambassador — ambassador portal (Next.js standalone + Payload), listens on
+# 127.0.0.1:3004 and is mounted at /ambassador-app by nginx. Built with that as
+# its Next.js basePath, so nginx passes the prefix through instead of stripping it.
+# Install to /etc/systemd/system/pmc-ambassador.service
+[Unit]
+Description=PMC ambassador portal (Next.js + Payload)
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pmc
+Group=pmc
+
+# Same standalone layout as pmc-landing.service: the entrypoint is
+# apps/ambassador/server.js relative to the standalone root.
+WorkingDirectory=/opt/pmc-mono-repo1/apps/ambassador/.next/standalone
+
+# DATABASE_URL (its own database — not the shared .env's), AUTH_SECRET, AUTH_URL,
+# AUTH_GOOGLE_*, PAYLOAD_SECRET, S3_*, SMS_*, WHATSAPP_*, EMAIL_*, ZOHO_*.
+# Template: deployment/hostinger-vps/ambassador.env.example.
+EnvironmentFile=/etc/pmc/ambassador.env
+Environment=PORT=3004
+Environment=HOSTNAME=127.0.0.1
+
+ExecStart=/usr/bin/node apps/ambassador/server.js
+
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=pmc-ambassador
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

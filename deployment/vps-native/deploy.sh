@@ -39,6 +39,13 @@ echo "==> Building academy course app (Vite -> apps/academy/dist)"
 # var so a stray entry there can't override the relative default.
 env -u VITE_API_URL pnpm --filter @pmc/academy run build
 
+echo "==> Building ambassador portal (Next.js standalone, basePath /ambassador-app)"
+# NEXT_PUBLIC_APP_URL is baked into the bundle at build time (email links, CMS
+# image URLs). Standalone output is opt-in for this app (see its next.config.ts).
+NEXT_OUTPUT=standalone \
+NEXT_PUBLIC_APP_URL="${AMBASSADOR_APP_URL:-https://srv1909662.hstgr.cloud/ambassador-app}" \
+  pnpm --filter @pmc/ambassador run build
+
 echo "==> Installing academy backend dependencies"
 # apps/academy/server is a plain npm project and is NOT matched by the `apps/*`
 # workspace glob, so the root pnpm install above skips it entirely. It runs from
@@ -58,6 +65,12 @@ mkdir -p "$STANDALONE/.next"
 cp -r "$REPO/apps/landing-page/.next/static" "$STANDALONE/.next/static"
 cp -r "$REPO/apps/landing-page/public"       "$STANDALONE/public"
 
+AMB_STANDALONE="$REPO/apps/ambassador/.next/standalone/apps/ambassador"
+rm -rf "$AMB_STANDALONE/.next/static" "$AMB_STANDALONE/public"
+mkdir -p "$AMB_STANDALONE/.next"
+cp -r "$REPO/apps/ambassador/.next/static" "$AMB_STANDALONE/.next/static"
+cp -r "$REPO/apps/ambassador/public"       "$AMB_STANDALONE/public"
+
 echo "==> Publishing portal build to $WEBROOT/portal"
 # Directory name must stay 'portal' so it matches the /portal URL prefix that
 # nginx serves with a plain `root` (see nginx-pmc.conf).
@@ -75,10 +88,10 @@ echo "==> Fixing ownership"
 chown -R "$APP_USER:$APP_USER" "$REPO"
 
 echo "==> Restarting services"
-systemctl restart pmc-server pmc-landing pmc-academy
+systemctl restart pmc-server pmc-landing pmc-academy pmc-ambassador
 systemctl reload nginx
 
 echo "==> Status"
-systemctl --no-pager --lines=0 status pmc-server pmc-landing pmc-academy | grep -E 'Active:|●' || true
+systemctl --no-pager --lines=0 status pmc-server pmc-landing pmc-academy pmc-ambassador | grep -E 'Active:|●' || true
 echo "Done. If apps/server/prisma/schema.prisma changed, also run:"
 echo "  cd $REPO && pnpm --filter @pmc/server run db:push"

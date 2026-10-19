@@ -33,6 +33,13 @@ const nextConfig = {
         destination: '/portal',
         permanent: false,
       },
+      // The old ambassador info page — the header/footer now go straight to the
+      // ambassador portal's own home page (apps/ambassador); keep old links working.
+      {
+        source: '/ambassador',
+        destination: '/ambassador-app',
+        permanent: false,
+      },
     ]
   },
   async rewrites() {
@@ -45,6 +52,10 @@ const nextConfig = {
       // is called directly in dev (VITE_API_URL), so it needs no rewrite here.
       { source: '/academy-app', destination: 'http://localhost:5174/academy-app' },
       { source: '/academy-app/:path*', destination: 'http://localhost:5174/academy-app/:path*' },
+      // Ambassador portal (apps/ambassador) — Next.js dev server on :3004, built
+      // with basePath '/ambassador-app', so the prefix is passed through as-is.
+      { source: '/ambassador-app', destination: 'http://localhost:3004/ambassador-app' },
+      { source: '/ambassador-app/:path*', destination: 'http://localhost:3004/ambassador-app/:path*' },
       // Vite dev server internal paths injected as root-relative URLs in HTML
       { source: '/@vite/:path*', destination: 'http://localhost:5173/@vite/:path*' },
       { source: '/@react-refresh', destination: 'http://localhost:5173/@react-refresh' },
@@ -54,6 +65,12 @@ const nextConfig = {
     ]
   },
   output: 'standalone',
+  experimental: {
+    // Dev-only rewrites above proxy to other dev servers. The ambassador app's
+    // first compile of a page (Payload) can take ~30s while every app starts at
+    // once, and the default 30s proxy timeout then shows "Internal Server Error".
+    proxyTimeout: 120_000,
+  },
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })

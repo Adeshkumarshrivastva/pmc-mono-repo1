@@ -1,6 +1,7 @@
 # Docker stack actually running on the Hostinger VPS (copy to /var/www/pmc-mono-repo/docker-compose.yml).
 # nginx on the host terminates TLS and proxies to the 127.0.0.1 ports below
-# (see nginx-mindsai.conf). Variables in ${...} come from the sibling .env.
+# (see nginx-mindsai.conf). Variables in ${...} come from the sibling .env;
+# academy.env and ambassador.env sit beside it too (never committed).
 volumes:
   pmc-mongodb-data:
     external: true
@@ -87,6 +88,26 @@ services:
     container_name: pmc-academy-web
     ports:
       - "127.0.0.1:3003:80"
+    restart: unless-stopped
+    networks:
+      - pmc-network
+
+  # Ambassador portal (apps/ambassador) — Next.js + Payload, built with
+  # basePath '/ambassador-app', so nginx proxies that prefix through unchanged.
+  # Its own env file: see deployment/hostinger-vps/ambassador.env.example.
+  ambassador:
+    build:
+      context: .
+      dockerfile: apps/ambassador/docker/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${AMBASSADOR_APP_URL:-https://mindsai.tech/ambassador-app}
+    container_name: pmc-ambassador
+    env_file:
+      - ambassador.env
+    depends_on:
+      - mongodb
+    ports:
+      - "127.0.0.1:3004:3000"
     restart: unless-stopped
     networks:
       - pmc-network

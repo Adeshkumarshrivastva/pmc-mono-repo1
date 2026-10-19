@@ -207,6 +207,19 @@ SMS_PASS=<paste>
 SMS_SENDER_ID=<paste>
 ```
 
+`/etc/pmc/ambassador.env` — the ambassador portal (`apps/ambassador`). Also a whole
+separate config: it shares variable names with apps/server (`DATABASE_URL`,
+`S3_BUCKET`, `PAYLOAD_SECRET`, ...) but needs different values. Start from
+`deployment/hostinger-vps/ambassador.env.example` (every variable is explained
+there) and fill it from the developer's `apps/ambassador/.env` + `.env.local`.
+Two things to get right:
+
+- `DATABASE_URL` must point at a database of its **own**, e.g.
+  `mongodb://127.0.0.1:27017/pmc-ambassador-portal?replicaSet=rs0` — not
+  `pmc-ambassador`, which the academy backend already uses (both apps have a
+  `users` collection).
+- `AUTH_URL=https://srv1909662.hstgr.cloud/ambassador-app/api/auth`.
+
 ```bash
 chmod 600 /etc/pmc/*.env
 ```
@@ -239,10 +252,10 @@ cd /opt/pmc-mono-repo1 && pnpm --filter @pmc/server run db:push
 
 ```bash
 cd /opt/pmc-mono-repo1/deployment/vps-native
-install -m 0644 pmc-server.service pmc-landing.service pmc-academy.service /etc/systemd/system/
+install -m 0644 pmc-server.service pmc-landing.service pmc-academy.service pmc-ambassador.service /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now pmc-server pmc-landing pmc-academy
-systemctl status pmc-server pmc-landing pmc-academy --no-pager
+systemctl enable --now pmc-server pmc-landing pmc-academy pmc-ambassador
+systemctl status pmc-server pmc-landing pmc-academy pmc-ambassador --no-pager
 ```
 
 Logs, if either fails to come up:
@@ -251,6 +264,7 @@ Logs, if either fails to come up:
 journalctl -u pmc-server  -n 100 --no-pager
 journalctl -u pmc-landing -n 100 --no-pager
 journalctl -u pmc-academy -n 100 --no-pager
+journalctl -u pmc-ambassador -n 100 --no-pager
 ```
 
 ## 9. nginx + HTTPS
@@ -279,6 +293,8 @@ systemctl status certbot.timer --no-pager   # auto-renewal
 - `https://srv1909662.hstgr.cloud/academy-app` → academy course app (the header's
   **Academy** button goes here)
 - `https://srv1909662.hstgr.cloud/academy-api/api/health` → `{"status":"ok",...}`
+- `https://srv1909662.hstgr.cloud/ambassador-app` → ambassador portal (enrol / OTP login);
+  `/ambassador-app/admin` → its own Payload admin
 
 **Do not test against `http://200.234.38.202/`.** The certificate is issued for the
 hostname, and browsers reject it on the bare IP. Use the hostname.

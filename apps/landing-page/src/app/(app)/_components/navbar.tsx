@@ -16,6 +16,7 @@ import type { Service } from '@/payload/types'
 import { cn } from '@/lib/utils'
 import { apiUrl } from '@/lib/api'
 import { ACADEMY_APP_URL } from '@/lib/academy'
+import { AMBASSADOR_APP_URL } from '@/lib/ambassador'
 import { openQuikwitChatWidget } from './quikwit-chat-widget'
 import { toSiteHref } from '@/lib/links'
 
@@ -33,7 +34,7 @@ const NAV_ITEMS = [
 // `external: true` marks a destination that is not a Next.js route — it is served
 // by a different app behind the same domain, so it needs a full page load via <a>.
 const EXTERNAL_NAV_ITEMS = [
-  { id: 'ambassador', href: '/ambassador', label: 'Ambassador', external: false },
+  { id: 'ambassador', href: AMBASSADOR_APP_URL, label: 'Ambassador', external: true },
   { id: 'academy', href: ACADEMY_APP_URL, label: 'PMC Academy', external: true },
   { id: 'souvenir', href: '/souvenir', label: 'Souvenir', external: false },
 ] as const

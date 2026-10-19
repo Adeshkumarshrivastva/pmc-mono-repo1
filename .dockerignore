@@ -6,6 +6,9 @@
 
 # Environment variables
 **/.env
+# Next.js also loads these during `next build` (apps/ambassador has a .env.local)
+**/.env.local
+**/.env.*.local
 
 # Docker files
 .dockerignore

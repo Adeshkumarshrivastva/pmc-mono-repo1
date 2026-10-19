@@ -4,6 +4,7 @@ import type { Footer } from '@/payload/types'
 import { Logo } from '@/components/ui/logo'
 import { getURLFromMedia } from '@/payload/utils'
 import { toSiteHref } from '@/lib/links'
+import { AMBASSADOR_APP_URL } from '@/lib/ambassador'
 
 export default function Footer({ data }: { data: Footer }) {
   return (
@@ -182,7 +183,7 @@ const NAV_ITEMS = [
 ]
 
 const EXPLORE_ITEMS = [
-  { id: 'ambassador', href: '/ambassador', label: 'Ambassador' },
+  { id: 'ambassador', href: AMBASSADOR_APP_URL, label: 'Ambassador' },
   { id: 'academy', href: '/academy', label: 'Academy' },
   { id: 'souvenir', href: '/souvenir', label: 'Souvenir' },
 ]

@@ -9,6 +9,7 @@ This monorepo contains the following applications:
 - **Portal** - Admin/user portal built with React, Vite, and TanStack Router
 - **Landing Page** - Public-facing website built with Next.js and PayloadCMS
 - **PMC Server** - Backend API built with Hono and Prisma
+- **Ambassador** (`apps/ambassador`) - Ambassador programme portal (enrolment, OTP login, dashboards) built with Next.js, PayloadCMS, tRPC and Prisma; served at `/ambassador-app`
 
 ## Tech Stack
 
@@ -193,6 +194,7 @@ Once running, you can access:
 
 - **Portal**: http://localhost:5173 (or the port shown in terminal)
 - **Landing Page**: http://localhost:3001
+- **Ambassador**: http://localhost:3004/ambassador-app (also reachable through the landing page at http://localhost:3001/ambassador-app)
 - **Server API**: Check SST console output for the Lambda function URL
 
 ## Building for Production

@@ -51,3 +51,8 @@ next-env.d.ts
 .turbo
 
 .eslintcache
+
+# Per-service env files the Hostinger VPS keeps next to docker-compose.yml
+# (see deployment/hostinger-vps/). Never commit them.
+/academy.env
+/ambassador.env
