@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { z } from 'zod'
 import { useQueryState } from 'nuqs'
 import dayjs from '@/lib/dayjs'
+import { preferredCountry } from '@/lib/country-price'
 import { toDDMMYYYY } from '@/lib/date'
 import { DATE_FORMAT } from '@/lib/booking'
 
@@ -76,6 +77,8 @@ export function useBooking() {
     defaultValue: null,
   })
 
+  const [country, setCountry] = useQueryState('country', { defaultValue: preferredCountry() })
+
   const getSelectedDate = useCallback(() => {
     return dayjs(date, DATE_FORMAT).toDate()
   }, [date])
@@ -138,5 +141,7 @@ export function useBooking() {
     setSelectedSlot,
     getSelectedMode,
     setSelectedMode,
+    country,
+    setCountry,
   }
 }

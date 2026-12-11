@@ -1,14 +1,18 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const TermsAndConditions: GlobalConfig = {
   slug: 'terms-and-conditions',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Terms & Conditions',
   admin: {
     group: 'Legal',
     description: 'Manage the content of your terms and conditions page.',
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {

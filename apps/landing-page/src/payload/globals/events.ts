@@ -1,11 +1,16 @@
 import type { GlobalConfig } from 'payload'
+import { adminOrSocialMediaAccess } from '../access/roles'
 
 export const Events: GlobalConfig = {
   slug: 'events',
   access: {
     read: () => true,
+    update: adminOrSocialMediaAccess,
   },
   label: 'Events & Camps Page',
+  admin: {
+    group: 'Awareness',
+  },
   fields: [
     {
       name: 'title',

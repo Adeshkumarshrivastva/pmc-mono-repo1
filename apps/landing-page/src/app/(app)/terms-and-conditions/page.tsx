@@ -17,9 +17,9 @@ export default async function PrivacyPolicyPage() {
       <section className="w-full bg-accent">
         <div className="px-4 py-10 sm:px-6 sm:py-14 md:px-8 md:py-20 lg:px-12 lg:py-24">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-primary text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl lg:text-6xl text-center">
+            <h1 className="page-title text-primary text-center">
               {tnc.title}
-            </h2>
+            </h1>
             {tnc.hero?.headline && <p className="mt-4 text-xl text-gray-600">{tnc.hero.headline}</p>}
             {tnc.hero?.subhead && <p className="mt-2 text-gray-500">{tnc.hero.subhead}</p>}
 

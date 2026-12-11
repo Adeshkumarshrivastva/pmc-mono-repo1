@@ -9,17 +9,18 @@ type MindCheckSectionProps = {
 export default function MindCheckSection(_props: MindCheckSectionProps) {
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-8 sm:px-6 sm:py-8 md:px-8 md:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-16">
+      {/* Top padding kept small: the section right above (Services) already ends in a large
+          bg-accent padding block, and both share the same background, so stacking two big
+          paddings left a big empty gap between them. */}
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 pt-2 pb-0">
         <div className="mx-auto max-w-7xl">
           <div className="mind-check">
-            <div className="mb-8 text-center sm:mb-10">
-              <h2 className="text-[clamp(1.75rem,2.6vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary">
-                Our PMC Package
-              </h2>
-            </div>
+        {/* The quiz's own intro screen already shows "Explore Our Best Package For you" as its
+            heading (mind-check-quiz.tsx) — a second heading here duplicated it and added extra
+            vertical gap before the quiz card. */}
         {/* CMS heading (hidden):
-        <div className="mb-8 text-center sm:mb-10">
-          <h2 className="text-2xl font-semibold leading-tight text-primary sm:text-3xl md:text-4xl">
+        <div className="mb-5 text-center sm:mb-6">
+          <h2 className="section-title text-primary">
             {data?.title ? <RichText data={data.title} disableContainer={true} /> : null}
           </h2>
           {data?.description ? (
@@ -30,8 +31,8 @@ export default function MindCheckSection(_props: MindCheckSectionProps) {
         </div>
         */}
         {/* Hardcoded heading (hidden):
-        <div className="mb-8 text-center sm:mb-10">
-          <h2 className="text-[clamp(1.75rem,2.6vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary">
+        <div className="mb-5 text-center sm:mb-6">
+          <h2 className="section-title text-primary">
             Check your mental health within 2 minutes
           </h2>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed text-primary opacity-80 sm:text-lg">

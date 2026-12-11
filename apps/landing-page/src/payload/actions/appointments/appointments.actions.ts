@@ -4,13 +4,13 @@ import { getPayloadClient } from '@/lib/payload'
 import type { AppointmentFormInput, AppointmentFormUpdateInput, DeleteAppointmentInput } from './appointments.input'
 import { zohoAPI } from '@/lib/zoho'
 import { sendWhatsappMessageByTemplate } from '@/lib/whatsapp'
-import { TRIAL_SESSION_AMOUNT } from '@/lib/constants'
 import { appointmentFormInput } from './appointments.input'
 import { verifyTrialSessionPayment } from '../payments/payments.action'
 
 async function saveAppointment(
   { serviceId, subServiceId, dateTime, ...rest }: AppointmentFormInput,
   orderId: string,
+  currency: 'INR' | 'AED',
 ) {
   const payload = await getPayloadClient()
   const amount = rest?.amount ? Number(rest.amount) : 0
@@ -22,6 +22,7 @@ async function saveAppointment(
     data: {
       ...rest,
       amount,
+      currency,
       service: serviceId,
       subService: subServiceId,
       paymentStatus: 'paid',
@@ -46,6 +47,16 @@ async function saveAppointment(
       phone: rest.phone,
       email: rest.email,
       leadSource: 'Website',
+      // What was booked, so the team sees it on the lead (website and mobile app bookings alike).
+      service: rest.category === 'deep-tms' ? 'Deep TMS' : undefined,
+      description: [
+        `Paid trial session booking — ${currency === 'AED' ? 'AED ' : '₹'}${amount} (Razorpay order ${orderId}).`,
+        `Preferred date & time: ${formattedDate}`,
+        rest.category === 'deep-tms' ? 'Booked from: Deep TMS page' : null,
+        rest.message ? `Message: ${rest.message}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n'),
     }),
 
     sendWhatsappMessageByTemplate({
@@ -73,12 +84,10 @@ export async function completeTrialSessionAppointment({
 }: CompleteTrialSessionInput) {
   const validatedAppointment = appointmentFormInput.parse(appointment)
 
-  await verifyTrialSessionPayment({ orderId, paymentId, signature })
+  // Amount and currency come from the verified payment, not from the client.
+  const paid = await verifyTrialSessionPayment({ orderId, paymentId, signature })
 
-  return saveAppointment(
-    { ...validatedAppointment, amount: String(TRIAL_SESSION_AMOUNT) },
-    orderId,
-  )
+  return saveAppointment({ ...validatedAppointment, amount: String(paid.amount) }, orderId, paid.currency)
 }
 
 export async function getAppointmentById(id: string) {

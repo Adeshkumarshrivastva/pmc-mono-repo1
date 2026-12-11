@@ -73,9 +73,9 @@ ${data.message ? `- Additional Message: ${data.message}` : ''}
                 ← Back to Home
               </Link>
               
-              <h2 className="text-3xl font-semibold text-primary sm:text-4xl lg:text-5xl">
+              <h1 className="page-title text-primary">
                 Franchise Inquiry
-              </h2>
+              </h1>
               
               <div className="text-lg text-foreground space-y-4">
                 <p>

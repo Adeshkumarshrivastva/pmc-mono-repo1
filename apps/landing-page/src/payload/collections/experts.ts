@@ -1,10 +1,16 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Experts: CollectionConfig = {
   slug: 'experts',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   access: {
     create: () => true,
     read: () => true,
+    update: adminAccess,
+    delete: adminAccess,
   },
   fields: [
     {

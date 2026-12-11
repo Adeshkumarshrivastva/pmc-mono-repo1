@@ -28,7 +28,8 @@ export default function OnlineCourse({ user }) {
   const mode = isAdmin ? 'admin' : user ? 'user' : 'guest';
 
   return (
-    <Box sx={{ minHeight: '80vh', background: '#DAD7B9', py: { xs: 5, md: 8 } }}>
+    // Top padding clears the fixed navbar (68px phone / 80px desktop) plus breathing room.
+    <Box sx={{ minHeight: '80vh', background: '#DAD7B9', pt: { xs: 13, md: 17 }, pb: { xs: 5, md: 8 } }}>
       <Container maxWidth="md">
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
           <Typography variant="h4" sx={{ fontWeight: 800, color: '#1F3529' }}>Online Course</Typography>

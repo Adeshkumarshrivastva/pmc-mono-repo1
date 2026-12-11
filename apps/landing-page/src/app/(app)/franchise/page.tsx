@@ -26,7 +26,7 @@ export default async function Page() {
           />
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
             <div className="text-center text-white px-4">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
+              <h1 className="page-title mb-4">
                 {franchise.title || 'Franchise Opportunity'}
               </h1>
               <p className="text-xl sm:text-2xl max-w-3xl mx-auto">
@@ -41,7 +41,7 @@ export default async function Page() {
       {franchise?.benefits && franchise.benefits.length > 0 && (
         <section className="w-full bg-background py-12 sm:py-16 lg:py-20">
           <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 mx-auto max-w-7xl">
-            <h2 className="text-3xl sm:text-4xl font-bold text-primary mb-8 text-center">
+            <h2 className="section-title text-primary mb-8 text-center">
               Why Partner With Us?
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -81,7 +81,7 @@ export default async function Page() {
       {/* CTA to Book */}
       <section className="w-full bg-primary py-12 sm:py-16">
         <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-primary-foreground mb-4">
+          <h2 className="section-title text-primary-foreground mb-4">
             Ready to Start Your Franchise Journey?
           </h2>
           <p className="text-lg text-primary-foreground/90 mb-8">

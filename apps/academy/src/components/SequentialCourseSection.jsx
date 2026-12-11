@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
@@ -30,6 +31,8 @@ export function groupMaterials(materials) {
 }
 
 export function SequentialCourseSection({ courseGroup, materials, user, showToast }) {
+  const [version, setVersion] = useState(0); // bumps after a payment so every card re-checks its access
+  const part1 = materials.find(m => m.order === 1);
   const meta = COURSE_LABELS[courseGroup] || { title: courseGroup, desc: 'Complete each part in order to earn your certificate.' };
 
   return (
@@ -44,7 +47,10 @@ export function SequentialCourseSection({ courseGroup, materials, user, showToas
       {/* Plain CSS grid — MUI's Grid uses negative margins for its gutters,
           which spill past a bordered parent's edge at some widths. */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
-        {materials.map(m => <MaterialCard key={m._id} material={m} user={user} showToast={showToast} />)}
+        {materials.map(m => (
+          <MaterialCard key={m.order === 0 ? m._id : `${m._id}-${version}`} material={m} user={user} showToast={showToast}
+            unlockTarget={m.order === 0 ? part1 : undefined} onUnlocked={() => setVersion(v => v + 1)} />
+        ))}
       </Box>
       <Box sx={{ mt: 1.5 }}>
         <FinalAssessmentCard courseGroup={courseGroup} showToast={showToast} />

@@ -1,10 +1,11 @@
 /** @jsxImportSource react */
 
-import { Container, Font, Html, Heading, Text, Section, Row, Column, Button, Tailwind } from '@react-email/components'
+import { Container, Font, Html, Heading, Text, Section, Row, Column, Tailwind } from '@react-email/components'
 import { type Booking, type Expert, type Service, type Patient, type User, ServiceMode } from '../generated/prisma'
 import { formatCurrency } from '../lib/booking'
 import { formatDateTimeRange } from '../lib/date'
 import { getInPersonLocation, getVirtualMeetLink } from '../lib/location'
+import { MeetingLink } from './meeting-link'
 
 type BookingWithRelations = Booking & {
   expert: Expert & {
@@ -122,12 +123,7 @@ export default function BookingConfirmationForExpert({ booking, orderId }: Booki
                     <Text className="text-sm text-gray-600 font-semibold m-0">Meeting Link:</Text>
                   </Column>
                   <Column className="w-2/3">
-                    <Button
-                      href={getVirtualMeetLink(booking.virtualLocation)}
-                      className="bg-blue-600 text-white py-2 px-4 rounded text-sm no-underline"
-                    >
-                      Join Meeting
-                    </Button>
+                    <MeetingLink href={getVirtualMeetLink(booking.virtualLocation)} />
                   </Column>
                 </Row>
               ) : null}

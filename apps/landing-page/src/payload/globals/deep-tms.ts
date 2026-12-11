@@ -2,13 +2,18 @@ import type { GlobalConfig } from 'payload'
 import { contactSection } from '../fields/contact-section'
 import { faqSection } from '../fields/faq-section'
 import { serivicesSection } from '../fields/services-section'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const DeepTms: GlobalConfig = {
   slug: 'deep-tms',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'About Deep TMS',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   fields: [
     {
       name: 'deepTmsHeroSection',

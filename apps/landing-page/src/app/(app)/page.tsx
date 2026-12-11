@@ -1,6 +1,6 @@
 import { getPayloadClient } from '@/lib/payload'
 import { NAVBAR_HEIGHT } from '@/lib/constants'
-import { getServices, getWebinars } from '@/payload/actions'
+import { getServices } from '@/payload/actions'
 import BookingSection from './_components/booking-section'
 import MeterSection from './_components/meter-section'
 import HeroSection from './_components/hero-section'
@@ -10,7 +10,6 @@ import WellnessSection from './_components/wellness-section'
 import CardSection from './_components/card-section'
 import MindCheckSection from './_components/mind-check-section'
 // import PackagesSection from './_components/packages-section'
-import WebinarsSection from './_components/webinars-section'
 // import AcademySection from './_components/academy-section'
 import ServicesSection from './_components/services-section'
 import WhyChooseSection from './_components/why-choose-section'
@@ -21,7 +20,7 @@ import AchievementSection from './_components/achievement-section'
 import PartnersSection from './_components/partners-section'
 import BlogsSection from './_components/blogs-section'
 import PopupNotification from './_components/popup-notification'
-import SouvenirSection from './_components/souvenir-section'
+import HomeReviewsSection from './_components/home-reviews-section'
 import NewsSection from './_components/news-section'
 import { flattenNews } from './_components/news-card'
 
@@ -30,10 +29,10 @@ const homepageSchema = {
   '@graph': [
     {
       '@type': 'Organization',
-      '@id': 'https://positivemindcare.com/#mentalhealthclinic',
+      '@id': 'https://positivemindcare.com/#organization',
       name: 'Positive Mind Care',
       url: 'https://positivemindcare.com/',
-      logo: 'https://positivemindcare.com/wp-content/uploads/2024/03/logo.png',
+      logo: 'https://positivemindcare.com/pmc-logo.svg',
       description:
         'Positive Mind Care is a leading mental health clinic in Gurugram providing expert psychiatric care, psychological counselling, Deep TMS therapy and evidence-based treatment for anxiety, depression, OCD, ADHD, addiction, bipolar disorder and other mental health conditions.',
     },
@@ -144,12 +143,10 @@ export default async function HomePage() {
   try {
     const payload = await getPayloadClient()
 
-    const [homeData, topBlogs, services, webinars, souvenirs, topNews] = await Promise.all([
+    const [homeData, topBlogs, services, topNews] = await Promise.all([
       payload.findGlobal({ slug: 'home', depth: 2 }),
       payload.find({ collection: 'blog', sort: '-publishedAt', limit: 3, depth: 2 }),
       getServices({}),
-      getWebinars({}),
-      payload.find({ collection: 'souvenirs', depth: 2, limit: 1, sort: 'createdAt' }),
       payload.find({ collection: 'news', sort: '-publishedAt', limit: 10, depth: 2 }),
     ])
 
@@ -163,7 +160,6 @@ export default async function HomePage() {
       cardSection,
       newsSection,
       packagesSection,
-      webinarsSection,
       academySection,
       servicesSection,
       whyChooseSection,
@@ -193,9 +189,7 @@ export default async function HomePage() {
         {/* <PackagesSection data={packagesSection} /> */}
         <MindCheckSection data={meterSection} />
         {/* <CardSection data={cardSection} /> */}
-        <SouvenirSection souvenir={(souvenirs.docs[0] as import('@/payload/types').Souvenir) ?? null} />
         <NewsSection data={newsSection} news={flattenNews(topNews.docs).slice(0, 3)} />
-        <WebinarsSection data={webinarsSection} webinars={webinars.docs} />
         {/* <AcademySection data={academySection} /> */}
         <WhyChooseSection data={whyChooseSection} />
         <MapSection data={mapSection} />
@@ -204,6 +198,7 @@ export default async function HomePage() {
         <AchievementSection data={achievementSection} />
           <PartnersSection data={partnersSection} />
           <BlogsSection data={blogsSection} blogs={topBlogs.docs} />
+          <HomeReviewsSection />
         </div>
       </>
     )

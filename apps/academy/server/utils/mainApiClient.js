@@ -27,12 +27,13 @@ function identityHeaders(identity) {
   return {};
 }
 
-async function callMainApi(path, { method = 'GET', identity, body } = {}) {
+async function callMainApi(path, { method = 'GET', identity, body, headers } = {}) {
   const res = await fetch(`${MAIN_API_BASE_URL}/server/academy${path}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
       ...identityHeaders(identity),
+      ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });

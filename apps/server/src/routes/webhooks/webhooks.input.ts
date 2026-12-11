@@ -16,7 +16,7 @@ export const paymentConfirmationInput = z.object({
       entity: z.object({
         id: z.string(),
         amount: z.number(),
-        currency: z.literal('INR'),
+        currency: z.enum(['INR', 'USD', 'GBP', 'EUR', 'CAD', 'AUD', 'AED']),
         status: z.literal('paid'),
         notes: z.object({
           bookingId: z.string(),

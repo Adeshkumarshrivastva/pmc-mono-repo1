@@ -15,7 +15,7 @@ export default function MissionVisionSection({ data }: MissionVisionStoryProps) 
             <div>
               <h2
                 id="mission-vision-heading"
-                className="text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground"
+                className="section-title text-foreground"
               >
                 {data?.purposeHeading}
               </h2>
@@ -30,7 +30,7 @@ export default function MissionVisionSection({ data }: MissionVisionStoryProps) 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16">
             <div>
               {data?.storyIntro && (
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground">
+                <h2 className="section-title text-foreground">
                   {data?.storyIntro}
                 </h2>
               )}
@@ -61,7 +61,7 @@ function ContentBlock({
 
   return (
     <div className={cn('space-y-3 sm:space-y-4', className)}>
-      {heading && <h3 className="font-semibold text-xl sm:text-2xl text-primary leading-tight">{heading}</h3>}
+      {heading && <h3 className="card-title text-primary">{heading}</h3>}
       {description && (
         <div className="text-muted-foreground text-sm sm:text-lg leading-relaxed">
           <RichText data={description} />

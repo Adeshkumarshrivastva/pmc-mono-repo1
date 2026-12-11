@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { pageMeta } from '@/lib/seo/meta'
 
 const assessmentOptions = [
   {
@@ -25,10 +26,7 @@ const assessmentOptions = [
   },
 ]
 
-export const metadata = {
-  title: 'Personality Assessments | Positive Mind Care',
-  description: 'Learn about the TCI and IPDE personality assessments.',
-}
+export const metadata = pageMeta('/personality-assessment', 'Personality Assessment in Gurugram | Positive Mind Care', 'Personality assessment in Gurugram with TCI and IPDE by clinical psychologists. Understand personality traits and disorders. Book online or in person.', ['personality assessment in Gurugram', 'personality test psychologist', 'TCI assessment', 'IPDE assessment', 'personality disorder test Delhi NCR'])
 
 export default function PersonalityAssessmentPage() {
   return (
@@ -42,7 +40,7 @@ export default function PersonalityAssessmentPage() {
         </Link>
 
         <header className="mb-8 mt-8 text-center sm:mb-10">
-          <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-tight tracking-[-0.04em] text-primary">
+          <h1 className="page-title text-primary">
             Personality Assessments
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-primary/80">
@@ -54,10 +52,10 @@ export default function PersonalityAssessmentPage() {
           {assessmentOptions.map((assessment) => (
             <article
               key={assessment.title}
-              className="rounded-2xl bg-card p-6 shadow-[0_12px_28px_rgba(30,51,42,0.08)] sm:p-8"
+              className="rounded-2xl bg-card p-6 shadow-[0_12px_28px_rgba(30,51,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(30,51,42,0.16)] sm:p-8"
             >
-              <h2 className="text-xl font-semibold leading-snug text-accent sm:text-2xl">{assessment.title}</h2>
-              <div className="mt-4 space-y-4 leading-relaxed text-accent/80">
+              <h2 className="card-title text-white">{assessment.title}</h2>
+              <div className="mt-4 space-y-4 leading-relaxed text-white">
                 {assessment.description.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}

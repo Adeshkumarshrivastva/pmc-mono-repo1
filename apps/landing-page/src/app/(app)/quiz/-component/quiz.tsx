@@ -113,7 +113,7 @@ export default function QuizRender({ quiz }: QuizProps) {
       <div className="min-h-screen bg-primary-foreground">
         <div className="container mx-auto px-4 py-8 max-w-7xl">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">{quiz.title}</h1>
+            <h1 className="page-title text-foreground mb-2">{quiz.title}</h1>
             {quiz.description && <p className="text-muted-foreground">{quiz.description}</p>}
           </div>
 

@@ -1,13 +1,18 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Quiz: CollectionConfig = {
   slug: 'quiz',
   access: {
     read: () => true,
+    create: adminAccess,
+    update: adminAccess,
+    delete: adminAccess,
   },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'order'],
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {

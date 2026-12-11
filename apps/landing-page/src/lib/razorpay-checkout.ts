@@ -41,6 +41,9 @@ type OpenCheckoutInput = {
   description: string
   prefill: { name: string; email: string; contact: string }
   notes?: Record<string, string>
+  // Package/card bookings only: records the order for reception and sends a
+  // confirmation email once the payment is verified.
+  catalog?: { kind: 'package' | 'card'; key: string }
 }
 
 // Opens the Razorpay modal for a server-created order.
@@ -74,6 +77,13 @@ export async function openRazorpayCheckout(input: OpenCheckoutInput): Promise<bo
             orderId: response.razorpay_order_id,
             paymentId: response.razorpay_payment_id,
             signature: response.razorpay_signature,
+            ...(input.catalog && {
+              catalog: {
+                kind: input.catalog.kind,
+                key: input.catalog.key,
+                customer: { name: input.prefill.name, email: input.prefill.email, phone: input.prefill.contact },
+              },
+            }),
           })
           resolve(true)
         } catch (error) {

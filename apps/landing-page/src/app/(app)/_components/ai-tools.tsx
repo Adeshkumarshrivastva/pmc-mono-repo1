@@ -1,30 +1,33 @@
 import Link from 'next/link'
+
+import { testButtonClass } from './expert-tests'
 import ShareButton from './share-button'
 
 const MITRA_AI_URL = 'https://mitra.timbleglance.com'
 const MIND_GAME_URL = 'https://forestgreen-scorpion-490773.hostingersite.com/mind-game/'
 
-const toolButtonClass =
-  'flex items-center justify-center w-full sm:w-auto sm:min-w-[260px] h-[90px] sm:h-[110px] px-8 rounded-[1.5rem] bg-card text-accent text-lg sm:text-xl font-semibold shadow-[0_12px_28px_rgba(30,51,42,0.08)] transition-all hover:scale-[1.01]'
-
 export default function AITools() {
   return (
-    <div className="mb-12 sm:mb-16">
-      <h3 className="mb-6 text-center text-[clamp(1.375rem,2vw,2rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary sm:mb-8">
+    <div className="mb-6 sm:mb-8">
+      <h3 className="mb-2 text-center text-[clamp(1.375rem,2vw,2rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary ">
         Check your mental health using our AI tool
       </h3>
-      <div className="flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8">
-        <Link href="/minds-ai" className={toolButtonClass}>
-          Minds AI
-        </Link>
-        <a href={MITRA_AI_URL} target="_blank" rel="noopener noreferrer" className={toolButtonClass}>
-          Mitra AI
-        </a>
-        <ShareButton
-          url={MIND_GAME_URL}
-          title="Check your mental health using our AI tool"
-          className={toolButtonClass}
-        />
+      {/* Single copy on purpose, so no tool is ever on screen twice. */}
+      <div className="group overflow-hidden py-3 [container-type:inline-size]">
+        {/* The negative delay starts the row already in view instead of off-screen. */}
+        <div className="flex w-max gap-5 animate-marquee-single [--duration:18s] [animation-delay:-7s] group-hover:[animation-play-state:paused]">
+          <Link href="/minds-ai" className={testButtonClass}>
+            Minds AI
+          </Link>
+          <a href={MITRA_AI_URL} target="_blank" rel="noopener noreferrer" className={testButtonClass}>
+            Mitra AI
+          </a>
+          <ShareButton
+            url={MIND_GAME_URL}
+            title="Check your mental health using our AI tool"
+            className={testButtonClass}
+          />
+        </div>
       </div>
     </div>
   )

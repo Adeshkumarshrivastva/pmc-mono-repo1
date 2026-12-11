@@ -19,3 +19,21 @@ export function verifyWebhookSignature(rawBody: string, signature: string | unde
 
   return received.length === expected.length && timingSafeEqual(received, expected)
 }
+
+// Razorpay's standard client-side checkout verification (documented, cryptographically secure -
+// not the client's word alone): the `razorpay_signature` the checkout modal hands back is
+// hmac_sha256(order_id + "|" + payment_id, key_secret). Needs no Razorpay-dashboard webhook setup,
+// unlike verifyWebhookSignature above, since it's keyed with the key secret we already have.
+export function verifyPaymentSignature(orderId: string, paymentId: string, signature: string | undefined): boolean {
+  if (!signature) return false
+
+  const expected = createHmac('sha256', config.payment.razorpay.keySecret).update(`${orderId}|${paymentId}`).digest()
+  let received: Buffer
+  try {
+    received = Buffer.from(signature, 'hex')
+  } catch {
+    return false
+  }
+
+  return received.length === expected.length && timingSafeEqual(received, expected)
+}

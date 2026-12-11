@@ -1,14 +1,18 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const PrivacyPolicy: GlobalConfig = {
   slug: 'privacy-policy',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Privacy Policy',
   admin: {
     group: 'Legal',
     description: 'Manage the content of your privacy policy page.',
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {

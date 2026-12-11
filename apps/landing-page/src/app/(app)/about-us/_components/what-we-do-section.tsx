@@ -14,7 +14,7 @@ export default function WhatWeDoSection({ data }: WhatWeDoSectionProps) {
         <div className="max-w-7xl mx-auto mb-8 sm:mb-12 lg:mb-16 space-y-10">
           <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-12">
             <div className="space-y-4">
-              <h2 className="text-primary-foreground text-2xl font-semibold leading-tight sm:text-3xl md:text-5xl">
+              <h2 className="section-title text-primary-foreground">
                 {data?.heading}
               </h2>
             </div>
@@ -37,7 +37,7 @@ export default function WhatWeDoSection({ data }: WhatWeDoSectionProps) {
                   {feature.image && (
                     <Image
                       src={getURLFromMedia(feature?.image ?? '')}
-                      alt={feature?.heading || ''}
+                      alt={feature?.heading || 'What we do'}
                       fill
                       className="object-cover"
                     />

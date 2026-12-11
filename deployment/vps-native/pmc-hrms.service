@@ -1,0 +1,38 @@
+# apps/hrms — HRMS module (Next.js standalone + Payload), listens on
+# 127.0.0.1:3005 and is mounted at /hrms-app by nginx. Built with that as
+# its Next.js basePath, so nginx passes the prefix through instead of stripping it.
+# Install to /etc/systemd/system/pmc-hrms.service
+[Unit]
+Description=PMC HRMS module (Next.js)
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pmc
+Group=pmc
+
+# Same standalone layout as pmc-landing.service: the entrypoint is
+# apps/hrms/server.js relative to the standalone root.
+WorkingDirectory=/opt/pmc-mono-repo1/apps/hrms/.next/standalone
+
+# MONGODB_URI, MONGODB_DB, AUTH_SECRET, HRMS_SSO_SECRET (see deployment/hostinger-vps/hrms.env.example).
+EnvironmentFile=/etc/pmc/hrms.env
+Environment=PORT=3005
+Environment=HOSTNAME=127.0.0.1
+
+ExecStart=/usr/bin/node apps/hrms/server.js
+
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=pmc-hrms
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,11 +1,17 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const Franchise: GlobalConfig = {
   slug: 'franchise',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Franchise',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   fields: [
     {
       name: 'franchise',

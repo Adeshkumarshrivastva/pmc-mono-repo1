@@ -9,19 +9,14 @@ export default function Footer() {
           <div className="space-y-4 md:col-span-5">
             <div className="flex">
               <Link href="/" className="flex items-center gap-2">
-                <Logo className="size-16" />
-                <div className="text-left">
-                  <div className="text-2xl font-semibold leading-tight">
-                    Positive
-                  </div>
-                  <div className="text-base leading-tight">Mind Care</div>
-                </div>
+                <Logo className="w-auto max-w-none" style={{ height: 96 }} />
               </Link>
             </div>
             <div>
               <div className="font-medium">Address:</div>
               <div className="text-primary-foreground/50">
-                804 (A), Arcadia, South City II, Sector 49,
+              GF - 43, M2K Corporate Park,
+              N Block, Mayfield Garden Secctor-51
                 <br />
                 Gurugram, Fatehpur, Haryana 122018
               </div>

@@ -1,4 +1,6 @@
+import type { Metadata } from 'next'
 import Script from 'next/script'
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo/site'
 import { GoogleTagManager } from '@next/third-parties/google'
 import { Toaster } from '@/components/ui/sonner'
 import AppShell from './_components/app-shell'
@@ -8,10 +10,59 @@ import OneSignalComponent from './_components/one-signal'
 import QuikwitChatWidget from './_components/quikwit-chat-widget'
 import '@/app/styles.css'
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Psychiatrist & Deep TMS in Gurugram | Positive Mind Care',
+    template: '%s | Positive Mind Care',
+  },
   description:
-    'Most Advance treatment for Depression, Anxiety, OCD, Brain Stroke and Personalized Online Counselling Services at Positive Mind Care.',
-  title: 'Positive Mind Care',
+    'Psychiatrists, psychologists and Deep TMS in Sector 51 Gurugram for anxiety, depression, OCD, ADHD and addiction. Online care across India.',
+  keywords: [
+    'anxiety treatment in Gurugram',
+    'depression treatment in Gurugram',
+    'OCD treatment in Gurugram',
+    'psychiatrist in Gurugram',
+    'mental health clinic Gurgaon',
+    'Deep TMS in Gurugram',
+    'psychiatrist in Delhi NCR',
+    'anxiety treatment in Faridabad',
+    'best psychiatrist in Gurgaon',
+    'best psychologist in Gurugram',
+    'online psychiatrist India',
+    'online therapy India',
+    'ADHD treatment in Gurugram',
+    'de-addiction centre Gurugram',
+    'Deep TMS treatment India',
+    'bipolar disorder treatment Gurugram',
+    'child psychologist in Gurugram',
+    'marriage counselling Gurugram',
+    'mental health clinic near me',
+  ],
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  alternates: { canonical: './', languages: { 'en-IN': './' } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_IN',
+    url: SITE_URL,
+    title: 'Psychiatrist & Deep TMS in Gurugram | Positive Mind Care',
+    description:
+      'Psychiatrists, psychologists and Deep TMS in Sector 51 Gurugram for anxiety, depression, OCD, ADHD and addiction. Online care across India.',
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Psychiatrist & Deep TMS in Gurugram | Positive Mind Care',
+    description: 'Psychiatrists, psychologists and Deep TMS in Sector 51 Gurugram for anxiety, depression, OCD, ADHD and addiction. Online care across India.',
+    images: [DEFAULT_OG_IMAGE],
+  },
   icons: {
     icon: '/favicon.ico',
     apple: '/favicon.ico',

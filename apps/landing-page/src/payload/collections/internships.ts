@@ -1,13 +1,17 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Internships: CollectionConfig = {
   slug: 'internships',
   admin: {
     useAsTitle: 'fullName',
+    hidden: hiddenFromNonAdmin,
   },
   access: {
     create: () => false,
+    read: adminAccess,
     update: () => false,
+    delete: adminAccess,
   },
   fields: [
     {

@@ -18,7 +18,7 @@ export interface RazorpayOrder {
   currency: string;
 }
 
-export async function createRazorpayOrder(amount: number, receipt: string): Promise<RazorpayOrder> {
+export async function createRazorpayOrder(amount: number, receipt: string, currency: "INR" | "AED" = "INR"): Promise<RazorpayOrder> {
   const keys = razorpayKeys();
   if (!keys) throw new Error("Razorpay keys are not configured");
 
@@ -31,7 +31,7 @@ export async function createRazorpayOrder(amount: number, receipt: string): Prom
     },
     body: JSON.stringify({
       amount: Math.round(amount * 100),
-      currency: "INR",
+      currency,
       receipt,
     }),
   });

@@ -1,11 +1,17 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const ReturnPolicy: GlobalConfig = {
   slug: 'return-policy',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Return Policy',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   fields: [
     {
       name: 'title',

@@ -1,11 +1,17 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const Footer: GlobalConfig = {
   slug: 'footer',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Footer',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   fields: [
     {
       name: 'footer',

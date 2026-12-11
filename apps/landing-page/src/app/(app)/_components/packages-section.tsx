@@ -8,12 +8,14 @@ import type { Home } from '@/payload/types'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getURLFromMedia } from '@/payload/utils'
+import { usePrice } from '@/lib/price'
 
 type PackagesSectionProps = {
   data: Home['packagesSection']
 }
 
 export default function PackagesSection({ data }: PackagesSectionProps) {
+  const formatPrice = usePrice()
   const [flippedCards, setFlippedCards] = useState<Record<number, boolean>>({})
 
   const toggleFlip = (index: number) => {
@@ -33,11 +35,11 @@ export default function PackagesSection({ data }: PackagesSectionProps) {
 
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-6 sm:px-6 md:px-8 lg:px-12 xl:px-16">
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 section-y">
         <div className="max-w-7xl mx-auto mb-8 sm:mb-12 lg:mb-16">
           <div className="flex flex-col md:flex-row justify-between mb-10 gap-6">
             <div className="space-y-2 text-primary">
-              <h2 className="text-3xl font-bold tracking-tight">{data?.title?.toUpperCase()}</h2>
+              <h2 className="section-title">{data?.title?.toUpperCase()}</h2>
               <p className="text-xl font-semibold">{data?.subTitle}</p>
             </div>
 
@@ -49,7 +51,7 @@ export default function PackagesSection({ data }: PackagesSectionProps) {
                   className="truncate text-primary border-primary hover:bg-card hover:text-accent"
                 >
                   <span className="flex items-center gap-3">
-                    {btn?.icon && <Image src={getURLFromMedia(btn?.icon)} alt="" width={21} height={21} />}
+                    {btn?.icon && <Image src={getURLFromMedia(btn?.icon)} alt={btn?.title ?? "Icon"} width={21} height={21} />}
                     {btn?.title?.toUpperCase()}
                   </span>
                 </Button>
@@ -115,7 +117,7 @@ export default function PackagesSection({ data }: PackagesSectionProps) {
                                 index === 1 ? 'text-primary-foreground' : 'text-foreground',
                               )}
                             >
-                              ₹ {calculateDiscountedPrice(pkg?.price)}
+                              {formatPrice(calculateDiscountedPrice(pkg?.price) ?? 0)}
                             </div>
                             <div className="bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
                               50% OFF
@@ -129,7 +131,7 @@ export default function PackagesSection({ data }: PackagesSectionProps) {
                                   index === 1 ? 'text-primary-foreground' : 'text-muted-foreground',
                                 )}
                               >
-                                ₹ {pkg?.price}
+                                {formatPrice(Number(pkg?.price ?? 0))}
                               </span>
                             </div>
                           )}
@@ -226,7 +228,7 @@ export default function PackagesSection({ data }: PackagesSectionProps) {
                                 : 'bg-card text-card-foreground hover:bg-card/90 border-card'
                             )}
                           >
-                            Book Now - ₹{calculateDiscountedPrice(pkg?.price)}
+                            Book Now - {formatPrice(calculateDiscountedPrice(pkg?.price) ?? 0)}
                           </Link>
                           
                           <button

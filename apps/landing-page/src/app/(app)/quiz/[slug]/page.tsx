@@ -4,6 +4,7 @@ import config from '@payload-config'
 
 import type { Quiz } from '@/payload/types'
 import QuizRender from '../-component/quiz'
+import { fitDescription, fitTitle } from '@/lib/seo/meta'
 
 type QuizPageProps = {
   params: Promise<{
@@ -59,7 +60,7 @@ export async function generateMetadata({ params }: QuizPageProps) {
   }
 
   return {
-    title: `${quiz.title} | Mental Health Assessment`,
-    description: quiz.description || `Take our ${quiz.title} to assess your mental health.`,
+    title: { absolute: fitTitle(`${quiz.title} | Free Mental Health Test`, `${quiz.title} | Positive Mind Care`, `${quiz.title} | Mental Health Quiz`) },
+    description: fitDescription(quiz.description || '', `${quiz.description || `Take our ${quiz.title} to assess your mental health.`} Free, private online test from Positive Mind Care. Not a diagnosis.`, `Take the free ${quiz.title} online from Positive Mind Care, Gurugram. Get an instant, private result and know when to talk to a psychiatrist or psychologist.`),
   }
 }

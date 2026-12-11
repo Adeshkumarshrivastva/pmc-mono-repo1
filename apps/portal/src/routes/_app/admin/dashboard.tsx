@@ -1,3 +1,4 @@
+import { CURRENCY_CONFIG } from '@/lib/booking'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { match } from 'ts-pattern'
@@ -205,7 +206,10 @@ function AdminDashboard() {
                             >
                               {booking.status}
                             </span>
-                            <span className="text-xs font-medium text-gray-900">₹{booking.servicePrice}</span>
+                            <span className="text-xs font-medium text-gray-900">
+                              {CURRENCY_CONFIG[booking.serviceCurrency]?.symbol}
+                              {booking.servicePrice}
+                            </span>
                           </div>
                         </div>
                       ))}

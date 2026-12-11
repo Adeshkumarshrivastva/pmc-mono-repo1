@@ -12,7 +12,7 @@ import IconButton from '@mui/material/IconButton';
 import Alert from '@mui/material/Alert';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import pmcLogo from '../assets/logo.svg';
+import pmcLogo from '../assets/pmclogo.svg';
 
 const lightFieldSx = {
   '& .MuiInputBase-input': { color: '#1a2e25' },
@@ -83,7 +83,7 @@ export default function Register() {
         <Box sx={{ p: { xs: 3, sm: 4, md: 5 }, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           {/* Logo */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-            <Box component="img" src={pmcLogo} alt="PMC Global Academy" sx={{ width: 40, height: 40, borderRadius: '50%' }} />
+            <Box component="img" src={pmcLogo} alt="PMC Global Academy" sx={{ height: 56, width: 'auto' }} />
             <Typography sx={{ fontWeight: 800, fontSize: 14, color: '#1a2e25' }}>PMC Global Academy</Typography>
           </Box>
 

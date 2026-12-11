@@ -42,9 +42,9 @@ function AssessmentSection({ assessments, pageContent }: AssessmentSectionProps)
     <section className="w-full">
       <div className="max-w-7xl mx-auto px-4 py-10 sm:py-14 md:py-20 lg:py-24">
         <div className="mb-10 text-center sm:mb-12 md:mb-16">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl font-display">
+          <h1 className="page-title text-foreground font-display">
             {pageContent?.heading ?? ''}
-          </h2>
+          </h1>
           <div className="mt-4 max-w-3xl mx-auto">
             <div className="h-1 w-24 bg-primary mx-auto mb-4"></div>
             {pageContent.subtitle1 && (

@@ -13,6 +13,7 @@ enum UserRole {
   EXPERT
   PATIENT
   ADMIN
+  RECEPTION
 }
 
 model User {
@@ -25,6 +26,8 @@ model User {
   updatedAt           DateTime
   phoneNumber         String?
   phoneNumberVerified Boolean?
+  // Reception only: MAIN sees everything, ASSISTANT can only create bills (empty = MAIN)
+  receptionLevel      String?
   sessions            Session[]
   accounts            Account[]
   experts             Expert[]
@@ -280,6 +283,7 @@ model Booking {
   serviceName                      String
   servicePrice                     Float
   serviceCurrency                  String
+  patientCountry                   String?
   serviceDurationInMinutes         Int
   serviceBufferTimeBeforeInMinutes Int
   serviceBufferTimeAfterInMinutes  Int
@@ -573,4 +577,371 @@ model CourseCertificate {
   certificateId String? // set once issued
 
   @@index([identity, courseGroup])
+}
+
+// ─── Reception desk ──────────────────────────────────────────────────────────
+// Bookings reach the clinic from several places (portal Booking rows, website
+// trial sessions, package orders, outing requests). Reception's follow-up work
+// on any of them is keyed by (source, externalId) so it doesn't depend on
+// where the booking itself is stored.
+
+enum BookingSource {
+  PORTAL_BOOKING
+  TRIAL_SESSION
+  PACKAGE_ORDER
+  OUTING
+  // Booked by hand at the clinic desk (offline), see ClinicBooking
+  CLINIC_BOOKING
+  // Paid Academy course material purchases, see Purchase
+  ACADEMY_PURCHASE
+}
+
+enum BookingCategory {
+  DEEP_TMS
+  COUNSELLING
+  PACKAGE
+  ACADEMY
+  OTHERS
+}
+
+enum FollowUpStatus {
+  NEW
+  CONTACTED
+  FOLLOW_UP
+  SCHEDULED
+  NOT_REACHABLE
+  NOT_INTERESTED
+  CLOSED
+}
+
+enum FollowUpNoteType {
+  NOTE
+  CALL
+  WHATSAPP
+  SYSTEM
+}
+
+// A booking reception writes in by hand at the clinic (walk-in / phone call) — the "offline" side of
+// the desk, next to the online ones that arrive from the portal and website.
+model ClinicBooking {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  patientName   String
+  phone         String
+  email         String?
+  title         String
+  category      BookingCategory @default(OTHERS)
+  sessionAt     DateTime
+  doctor        String?
+  amount        Float?
+  // Money collected at the clinic desk
+  paid          Boolean         @default(false)
+  details       String?
+  status        BookingStatus   @default(BOOKED)
+  createdById   String?
+  createdByName String?
+
+  @@index([createdAt])
+  @@index([sessionAt])
+}
+
+model BookingFollowUp {
+  id             String                @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  source         BookingSource
+  externalId     String
+  // Reception override; null means the category is derived from the booking itself
+  category       BookingCategory?
+  status         FollowUpStatus        @default(NEW)
+  nextFollowUpAt DateTime?
+  scheduledAt    DateTime?
+  scheduleNote   String?
+  notes          BookingFollowUpNote[]
+
+  @@unique([source, externalId])
+  @@index([nextFollowUpAt])
+  @@index([scheduledAt])
+}
+
+model BookingFollowUpNote {
+  id         String           @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt  DateTime         @default(now())
+  followUp   BookingFollowUp  @relation(fields: [followUpId], references: [id], onDelete: Cascade)
+  followUpId String           @db.ObjectId
+  type       FollowUpNoteType
+  text       String
+  authorId   String
+  authorName String?
+
+  @@index([followUpId, createdAt])
+}
+
+// ─── Reception billing (ported from Pmc-billing-software) ────────────────────
+// The clinic's own patient register, price list, bills, payment ledger and
+// letterhead prescriptions. Separate from the portal's Patient/Payment/
+// Prescription models: walk-in patients have no portal login, and one phone
+// number is often shared by a whole family.
+
+enum ClinicGender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum ClinicPatientStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model ClinicPatient {
+  id            String               @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  // PAT-0001 — printed on bills/prescriptions and used at the counter
+  code          String               @unique
+  name          String
+  age           Int?
+  gender        ClinicGender?
+  phone         String?
+  // Last 10 digits of `phone`, for search and for matching portal bookings
+  phoneDigits   String?
+  email         String?
+  address       String?
+  guardianName  String?
+  registeredOn  DateTime
+  status        ClinicPatientStatus  @default(ACTIVE)
+  createdById   String?
+  bills         Bill[]
+  prescriptions ClinicPrescription[]
+
+  @@index([phoneDigits])
+  @@index([name])
+}
+
+// Reception "Old data" register — hand-typed records of earlier patients; every field is optional
+model OldRecord {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  pmcId        String?
+  recordDate   DateTime?
+  name         String?
+  age          Int?
+  // MALE | FEMALE | CUSTOM
+  gender       String?
+  mobile       String?
+  // Last 10 digits of `mobile`, for search
+  mobileDigits String?
+  email        String?
+  // AADHAAR | PAN | DRIVING_LICENCE
+  idProof      String?
+  // Front and back photos of the ID proof as downscaled data URLs
+  idFront      String?
+  idBack       String?
+  // TESTING | COUNSELLING | CONSULTATION | DEEP_TMS
+  service      String?
+  // DEEP_TMS | COUNSELLING | CONSULTATION
+  report       String?
+  // Prescription photos as downscaled data URLs
+  prescriptionImages String[]
+  createdById  String?
+  createdByName String?
+  // Manual drag-and-drop position. Null until the first reorder/list backfills it from the
+  // existing recordDate/createdAt order, then it's the sole ordering key.
+  sortOrder    Int?
+
+  @@index([recordDate])
+  @@index([pmcId])
+  @@index([mobileDigits])
+  @@index([sortOrder])
+}
+
+enum BillingServiceCategory {
+  CONSULTATION
+  LAB_TEST
+  PROCEDURE
+  ROOM_CHARGES
+  PHARMACY
+  PACKAGE
+  OTHER
+}
+
+model BillingService {
+  id        String                 @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+  name      String
+  category  BillingServiceCategory
+  // Whole rupees
+  price     Int
+}
+
+enum BillStatus {
+  PENDING
+  PAID
+}
+
+// Reception records CASH / UPI / CARD by hand at the counter. ONLINE (Razorpay checkout)
+// and INSURANCE are no longer offered there but stay for older ledger rows.
+enum BillPaymentMethod {
+  CASH
+  UPI
+  CARD
+  ONLINE
+  INSURANCE
+}
+
+enum BillPaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+// Snapshot of a bill line. New bills are typed in by hand (serviceId "" and category OTHER);
+// older bills point at the price-list entry they were billed from.
+type BillItem {
+  serviceId String
+  name      String
+  category  BillingServiceCategory
+  quantity  Int
+  price     Int
+}
+
+model Bill {
+  id             String            @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  number         String            @unique
+  patient        ClinicPatient     @relation(fields: [patientId], references: [id])
+  patientId      String            @db.ObjectId
+  patientName    String
+  patientPhone   String?
+  doctor         String?
+  billDate       DateTime
+  items          BillItem[]
+  subtotal       Int
+  discount       Int               @default(0)
+  amount         Int
+  paidAmount     Int               @default(0)
+  status         BillStatus
+  paymentMode    BillPaymentMethod
+  notes          String?
+  createdById    String
+  createdByName  String?
+  payments       BillPayment[]
+  // Last time the bill PDF went out to the patient (auto on create, or "Send again")
+  whatsappSentAt DateTime?
+  emailSentAt    DateTime?
+  emailSentTo    String?
+
+  @@index([patientId])
+  @@index([billDate])
+  @@index([status])
+}
+
+// Payments ledger: one row per collection attempt (an ONLINE row stays PENDING until
+// Razorpay confirms it).
+model BillPayment {
+  id                String            @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  // TXN-XXXXXXXX
+  code              String            @unique
+  bill              Bill?             @relation(fields: [billId], references: [id])
+  billId            String?           @db.ObjectId
+  billNumber        String?
+  patientName       String?
+  method            BillPaymentMethod
+  amount            Int
+  status            BillPaymentStatus
+  reference         String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  // How the patient paid inside Razorpay (card / upi / netbanking / wallet) and a short
+  // detail such as "Visa ••4242" or the UPI ID
+  onlineMethod      String?
+  onlineDetail      String?
+  // UPI QR payments: the app the patient said they'd pay with and the UPI link the QR encodes
+  upiApp            String?
+  upiUri            String?
+  // Card payments taken on the kiosk machine: only what the printed slip shows
+  cardLast4         String?
+  approvalCode      String?
+  collectedById     String
+  collectedByName   String?
+
+  @@index([billId])
+  @@index([createdAt])
+  @@index([razorpayOrderId])
+}
+
+model ClinicPrescription {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  // RX-0001
+  number         String        @unique
+  patient        ClinicPatient @relation(fields: [patientId], references: [id])
+  patientId      String        @db.ObjectId
+  // Snapshot of the patient for this visit, so a reprint years later still reads right
+  patientName    String
+  patientAge     Int?
+  patientGender  ClinicGender?
+  patientPhone   String?
+  patientAddress String?
+  doctor         String?
+  prescribedOn   DateTime
+  complaint      String?
+  investigation  String?
+  diagnosis      String?
+  advice         String?
+  note           String?
+  followUpDate   DateTime?
+  // Downscaled JPEG data URLs (max 6); excluded from list queries
+  photos         String[]
+  photoCount     Int           @default(0)
+  // Last time the prescription (printed or handwritten copy) went to the patient on WhatsApp
+  whatsappSentAt DateTime?
+  createdById    String
+  createdByName  String?
+
+  @@index([patientId])
+  @@index([prescribedOn])
+}
+
+// Singleton — always looked up by key "clinic-profile"
+model ClinicProfile {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  updatedAt      DateTime @updatedAt
+  key            String   @unique
+  name           String
+  tagline        String   @default("")
+  email          String   @default("")
+  phone          String   @default("")
+  registrationNo String   @default("")
+  address        String   @default("")
+  currency       String   @default("INR")
+  billPrefix     String   @default("BILL-")
+  nextBillSeq    Int      @default(1001)
+  // Clinic UPI ID + payee name: what the UPI QR on a bill's payment popup is built from
+  upiVpa         String   @default("")
+  upiName        String   @default("")
+}
+
+// Sequential human-readable codes (PAT-0001, RX-0001)
+model ClinicCounter {
+  id  String @id @default(auto()) @map("_id") @db.ObjectId
+  key String @unique
+  seq Int    @default(0)
+}
+
+// One common conversion per patient country: ₹100 of a service's price = `ratePer100` in `currency`.
+// A country without a rate pays the service's own INR price.
+model CountryPrice {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  country    String @unique
+  currency   String @default("INR")
+  ratePer100 Float?
 }

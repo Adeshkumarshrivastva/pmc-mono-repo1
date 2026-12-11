@@ -61,6 +61,17 @@ export function FacebookIcon(props: IconProps) {
   )
 }
 
+export function TelegramIcon(props: IconProps) {
+  return (
+    <svg {...props} viewBox="0 0 24 24">
+      <path
+        fill="currentColor"
+        d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m4.96 6.84l-1.64 7.74c-.12.55-.45.68-.9.42l-2.5-1.84l-1.2 1.16c-.13.13-.25.25-.5.25l.18-2.54l4.62-4.18c.2-.18-.04-.28-.31-.1l-5.71 3.6l-2.46-.77c-.53-.17-.54-.53.11-.79l9.6-3.7c.45-.16.83.1.7.79"
+      />
+    </svg>
+  )
+}
+
 export function InstagramIcon(props: IconProps) {
   return (
     <svg {...props} viewBox="0 0 24 24">

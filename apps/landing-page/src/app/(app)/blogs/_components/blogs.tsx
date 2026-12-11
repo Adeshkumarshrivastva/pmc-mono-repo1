@@ -84,7 +84,7 @@ export default function Blogs({ data }: BlogsProps) {
     <div className="w-full min-h-full bg-accent">
       <div className="px-4 sm:px-6 md:px-8  py-8 sm:py-10 md:py-12 lg:pt-15 lg:pb-12 xl:max-w-screen-xl xl:mx-auto">
         <div className="flex flex-col gap-3 sm:gap-4 mb-6 sm:mb-8 lg:mb-9">
-          <h1 className="font-semibold text-2xl sm:text-3xl md:text-4xl lg:text-5xl leading-tight">{data.title}</h1>
+          <h1 className="page-title">{data.title}</h1>
           <p
             className="text-base sm:text-lg text-primary font-mullish max-w-4xl"
             style={{ fontFamily: 'Mulish, sans-serif' }}
@@ -123,7 +123,7 @@ export default function Blogs({ data }: BlogsProps) {
                     </SheetTrigger>
                     <SheetContent side="bottom" className="p-0 max-h-[70vh] overflow-y-auto rounded-t-xl">
                       <div className="p-4">
-                        <h2 className="font-semibold text-xl sm:text-2xl text-primary mb-4">Blog Categories</h2>
+                        <h2 className="section-title text-primary mb-4">Blog Categories</h2>
                         <div className="space-y-2 sm:space-y-4 overflow-auto max-h-[50vh]">
                           <SheetClose asChild>
                             <div
@@ -156,6 +156,20 @@ export default function Blogs({ data }: BlogsProps) {
                                 </div>
                               </SheetClose>
                             ))}
+                            <SheetClose asChild>
+                              <div
+                                className={cn(
+                                  'py-2 px-3 sm:px-4 rounded-sm cursor-pointer truncate text-sm sm:text-base transition-colors',
+                                  selectedCategory === 'Festival'
+                                    ? 'bg-card text-primary-foreground'
+                                    : 'hover:bg-card hover:text-primary-foreground text-primary',
+                                )}
+                                onClick={() => handleCategoryChange('Festival')}
+                                title="Festival"
+                              >
+                                Festival
+                              </div>
+                            </SheetClose>
                           </div>
                         </div>
                       </div>
@@ -164,7 +178,7 @@ export default function Blogs({ data }: BlogsProps) {
                 </div>
 
                 <div className="hidden lg:flex flex-col gap-4 sm:gap-6">
-                  <h2 className="font-semibold text-xl sm:text-2xl text-primary">Blog Categories</h2>
+                  <h2 className="section-title text-primary">Blog Categories</h2>
                   <div className="space-y-2 sm:space-y-4 overflow-auto max-h-[500px]">
                     <div
                       className={cn(
@@ -195,6 +209,18 @@ export default function Blogs({ data }: BlogsProps) {
                           {service.name}
                         </div>
                       ))}
+                      <div
+                        className={cn(
+                          'py-2 px-3 sm:px-4 rounded-sm cursor-pointer truncate text-sm sm:text-base transition-colors',
+                          selectedCategory === 'Festival'
+                            ? 'bg-card text-primary-foreground'
+                            : 'hover:bg-card hover:text-primary-foreground text-primary',
+                        )}
+                        onClick={() => handleCategoryChange('Festival')}
+                        title="Festival"
+                      >
+                        Festival
+                      </div>
                     </div>
                   </div>
                 </div>

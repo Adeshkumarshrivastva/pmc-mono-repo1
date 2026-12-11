@@ -2,6 +2,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { notFound } from 'next/navigation'
 import { CheckIcon } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
+import { Price } from '@/components/ui/price'
 import Link from 'next/link'
 
 type PackagePageProps = {
@@ -45,7 +46,7 @@ export default async function PackagePage({ params }: PackagePageProps) {
 
           {/* Top Section */}
           <div className="bg-primary text-white text-center py-8 px-10">
-            <h1 className="text-5xl font-bold mb-3">
+            <h1 className="page-title mb-3">
               {packageData.name}
             </h1>
 
@@ -56,7 +57,7 @@ export default async function PackagePage({ params }: PackagePageProps) {
             </p>
 
             <div className="mt-4 text-5xl font-bold">
-              ₹ {packageData.price}
+              <Price amount={Number(packageData.price ?? 0)} />
             </div>
           </div>
 
@@ -65,7 +66,7 @@ export default async function PackagePage({ params }: PackagePageProps) {
 
             {/* Intro */}
             <div className="mb-6 text-center">
-              <h2 className="text-3xl font-semibold mb-3 text-foreground">
+              <h2 className="section-title mb-3 text-foreground">
                 Why Choose This Package?
               </h2>
 
@@ -79,7 +80,7 @@ export default async function PackagePage({ params }: PackagePageProps) {
 
             {/* Features */}
             <div className="space-y-3">
-              <h3 className="text-2xl font-semibold text-foreground mb-4 text-center">
+              <h3 className="card-title text-foreground mb-4 text-center">
                 Package Features
               </h3>
 

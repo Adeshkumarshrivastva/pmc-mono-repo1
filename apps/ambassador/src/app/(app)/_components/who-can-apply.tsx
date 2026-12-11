@@ -32,7 +32,7 @@ export default function WhoCanApplySection({ data }: WhoCanApplySectionProps) {
                       <div className="flex justify-between">
                         <Image
                           src={getURLFromMedia(card.icon)}
-                          alt=""
+                          alt={typeof card.heading === 'string' ? card.heading : 'Eligibility icon'}
                           width={40}
                           height={40}
                           className="object-contain text-primary"
@@ -61,7 +61,7 @@ export default function WhoCanApplySection({ data }: WhoCanApplySectionProps) {
                       <div className="flex justify-between">
                         <Image
                           src={getURLFromMedia(card.icon)}
-                          alt=""
+                          alt={typeof card.heading === 'string' ? card.heading : 'Eligibility icon'}
                           width={40}
                           height={40}
                           className="object-contain text-primary"

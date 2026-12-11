@@ -16,7 +16,9 @@ export interface CustomerInfo {
 }
 
 export interface OrderItem {
-  packageId: PackageId;
+  // Mind Check funnel orders use a PackageId; catalog (package/card) booking
+  // orders use the CMS item's own slug instead, so this is widened to string.
+  packageId: PackageId | string;
   name: string;
   price: number;
 }
@@ -36,6 +38,8 @@ export interface OrderRecord {
   customer: CustomerInfo;
   items: OrderItem[];
   total: number;
+  // Missing on older and Indian orders, which are all in rupees.
+  currency?: "INR" | "AED";
   createdAt: string;
   contacted: boolean;
   checkIns: CheckInRecord[];

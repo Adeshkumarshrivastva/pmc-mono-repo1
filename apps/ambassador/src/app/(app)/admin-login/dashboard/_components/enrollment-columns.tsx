@@ -59,6 +59,16 @@ export const enrollmentsColumns: ColumnDef<EnrollmentsType>[] = [
     },
   },
   {
+    accessorKey: 'ambassadorCode',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Ambassador ID" />
+    ),
+    cell: ({ row }) => {
+      const code = row.getValue('ambassadorCode') as string | null
+      return code || <span className="text-xs text-muted-foreground">-</span>
+    },
+  },
+  {
     accessorKey: 'name',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Name" />

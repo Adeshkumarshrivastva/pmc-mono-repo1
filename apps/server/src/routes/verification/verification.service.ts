@@ -15,7 +15,12 @@ export async function initiatePatientAuth(c: C, input: InitiatePatientAuthInput)
     setCookie(c, 'OTP_VERIFICATION_COOKIE', jwtToken, {
       httpOnly: true,
       secure: true,
-      sameSite: env.NODE_ENV === 'production' ? 'Lax' : 'None',
+      // Must match auth.ts's defaultCookieAttributes: 'None' in production, since the
+      // portal frontend and this API are served from different domains (e.g. the portal
+      // on positivemindcare.com calling the API on mindsai.tech) — SameSite=Lax is
+      // silently dropped by the browser on that cross-site POST, which was causing
+      // "Missing JWT token" on verify right after a successful send-otp.
+      sameSite: env.NODE_ENV === 'production' ? 'None' : 'Lax',
       maxAge: 10 * MINUTE,
     })
     return c.json({ success: true, phoneNumber: input.phoneNumber })

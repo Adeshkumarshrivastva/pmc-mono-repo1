@@ -13,10 +13,10 @@ export default function NewsSection({ data, news }: NewsSectionProps) {
 
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-10 sm:px-6 sm:py-14 lg:px-12 lg:py-20 xl:px-16 xl:py-24">
-        <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
+      <div className="px-4 sm:px-6 lg:px-12 xl:px-16 section-y">
+        <div className="max-w-7xl mx-auto space-y-5 sm:space-y-6">
           <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-start">
-            <h2 className="text-2xl sm:text-3xl md:text-5xl font-semibold text-foreground max-w-xl">
+            <h2 className="section-title text-foreground max-w-xl">
               {data?.title || 'Latest News'}
             </h2>
 

@@ -3,6 +3,16 @@ import type { HonoContext } from '../../lib/context'
 import { academyPurchaseConfirmation, paymentConfirmation } from './webhooks.service'
 import { academyPurchaseConfirmationInput, paymentConfirmationInput } from './webhooks.input'
 import { verifyWebhookSignature } from '../../lib/razorpay'
+import { RECEPTION_ORDER_KIND } from '../billing/billing.lib'
+
+// Every Razorpay webhook receives every order's events. Reception billing confirms its own
+// orders at checkout, so acknowledge those here instead of failing validation (Razorpay
+// retries, and eventually disables, webhooks that keep failing).
+function isReceptionOrder(json: unknown) {
+  const notes = (json as { payload?: { order?: { entity?: { notes?: { kind?: unknown } } } } })?.payload?.order?.entity
+    ?.notes
+  return notes?.kind === RECEPTION_ORDER_KIND
+}
 
 export const webhooksApp = new Hono<{ Variables: HonoContext }>()
   .post('/razorpay/payment-confirmation', async (c) => {
@@ -19,6 +29,8 @@ export const webhooksApp = new Hono<{ Variables: HonoContext }>()
     } catch {
       return c.json({ error: 'Invalid JSON' }, 400)
     }
+
+    if (isReceptionOrder(json)) return c.json({ success: true, ignored: true })
 
     const parsed = paymentConfirmationInput.safeParse(json)
     if (!parsed.success) {
@@ -40,6 +52,8 @@ export const webhooksApp = new Hono<{ Variables: HonoContext }>()
     } catch {
       return c.json({ error: 'Invalid JSON' }, 400)
     }
+
+    if (isReceptionOrder(json)) return c.json({ success: true, ignored: true })
 
     const parsed = academyPurchaseConfirmationInput.safeParse(json)
     if (!parsed.success) {

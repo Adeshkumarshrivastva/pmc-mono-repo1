@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button'
 import { honoClient } from '@/lib/hono-client'
 import { cn, getFileUrl } from '@/lib/utils'
 import { CURRENCY_CONFIG } from '@/lib/booking'
+import { convertForCountry, preferredCountry, useCountryPrices } from '@/lib/country-price'
 import Navbar from '../-components/navbar'
 import { Marquee } from '@/components/ui/marquee'
 import { ServiceCard } from './-components/service-card'
@@ -44,6 +45,7 @@ function splitIntoPoints(points: string[]) {
 function ExpertPage() {
   const { expertSlug } = Route.useParams()
   const navigate = useNavigate()
+  const { data: countryPrices } = useCountryPrices()
 
   const getExpertQuery = useQuery({
     queryKey: ['expert', expertSlug],
@@ -106,6 +108,7 @@ function ExpertPage() {
         servicesProvided.map((service) => service.price).filter((price): price is number => price != null) || []
 
       const minPrice = prices.length > 0 ? Math.min(...prices) : 0
+      const startingPrice = convertForCountry(minPrice, 'INR', preferredCountry(), countryPrices)
 
       return (
         <>
@@ -203,7 +206,7 @@ function ExpertPage() {
                                 <span className="text-sm">Starting at</span>
                               </div>
                               <p className="text-sm font-semibold text-primary">
-                                {`${CURRENCY_CONFIG['INR'].symbol} ${minPrice}`}
+                                {`${CURRENCY_CONFIG[startingPrice.currency].symbol} ${startingPrice.amount}`}
                               </p>
                             </div>
                           ) : null}

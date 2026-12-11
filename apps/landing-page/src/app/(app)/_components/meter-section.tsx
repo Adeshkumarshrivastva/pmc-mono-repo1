@@ -13,16 +13,16 @@ type MeterSectionProps = {
 export default function MeterSection({ data }: MeterSectionProps) {
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-8 sm:px-6 sm:py-8 md:px-8 md:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-16">
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 section-y">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center text-[clamp(1.875rem,3vw,3rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary sm:mb-12">
+          <h2 className="section-title mb-5 text-center text-primary sm:mb-6">
             Our Next Generation Psychodiagnostic Services
           </h2>
 
           <AITools />
 
-          <div className="mb-8 text-center sm:mb-10">
-            <h2 className="text-[clamp(1.5rem,2.3vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-primary">
+          <div className="mb-5 text-center sm:mb-6">
+            <h2 className="section-title text-primary">
               Check your mental health within 2 minutes
             </h2>
             {data?.description ? (
@@ -38,19 +38,19 @@ export default function MeterSection({ data }: MeterSectionProps) {
 
               return (
                 <Link href={toSiteHref(meter.href ?? '')} key={meter.id}>
-                  <div className="flex h-[320px] flex-col items-center justify-between rounded-xl bg-card p-4">
+                  <div className="flex h-[200px] flex-col items-center justify-between rounded-xl bg-card p-4">
                     <div className="flex w-full flex-1 items-center justify-center">
                       {imageUrl ? (
                         <Image
                           src={imageUrl}
-                          alt={meter.title ?? ''}
+                          alt={meter.title || 'Mental health meter'}
                           width={256}
                           height={161}
-                          className="max-h-[200px] object-contain"
+                          className="max-h-[110px] w-auto object-contain"
                         />
                       ) : null}
                     </div>
-                    <h3 className="mt-4 text-center text-xl font-semibold text-accent">{meter.title}</h3>
+                    <h3 className="card-title mt-3 text-center text-accent">{meter.title}</h3>
                   </div>
                 </Link>
               )

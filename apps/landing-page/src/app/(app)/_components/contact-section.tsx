@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { FacebookIcon, InstagramIcon, LinkedinIcon, TwitterIcon } from '@/components/ui/icons'
+import { FacebookIcon, InstagramIcon, LinkedinIcon, TelegramIcon } from '@/components/ui/icons'
 import type { Home, Service } from '@/payload/types'
 import { Button } from '@/components/ui/button'
 import { leadFormInput, type LeadFormInput } from '@/payload/actions/leads/leads.input'
@@ -45,21 +45,21 @@ export default function ContactSection({ data }: ContactSectionProps) {
   })
 
   return (
-    <section className="w-full bg-primary px-4 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-12" id="appointement-section">
+    <section className="w-full bg-primary px-4 sm:px-6 md:px-8 lg:px-12 section-y" id="appointement-section">
       <div className="w-full max-w-7xl mx-auto">
-        <div className="bg-primary-foreground rounded-xl border border-border p-4 sm:p-8 xl:p-16">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-24">
-            <div className="flex flex-col h-full mb-8 lg:mb-0">
+        <div className="bg-primary-foreground rounded-xl border border-border p-4 sm:p-6 xl:p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-8">
+            <div className="flex flex-col h-full mb-5 lg:mb-0">
               <div className="space-y-4 sm:space-y-6 flex-1">
                 <div className="text-primary text-xs sm:text-sm font-bold tracking-wider">CONTACT US</div>
 
-                <h2 className="font-semibold text-2xl sm:text-3xl lg:text-4xl xl:text-5xl leading-tight">
+                <h2 className="section-title">
                   {contactData?.title}
                 </h2>
 
                 <div className="flex flex-col md:flex-row sm:justify-between gap-6 sm:gap-4 pt-4">
                   <div className="flex-1">
-                    <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold mb-3 sm:mb-4">Our Contact</h3>
+                    <h3 className="card-title mb-3 sm:mb-4">Our Contact</h3>
                     <div className="space-y-2">
                       {contactData?.contacts?.map((contact, index) => (
                         <div key={index} className="text-muted-foreground font-medium text-sm sm:text-base">
@@ -72,7 +72,7 @@ export default function ContactSection({ data }: ContactSectionProps) {
                   </div>
 
                   <div className="flex-1">
-                    <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold mb-3 sm:mb-4">Location</h3>
+                    <h3 className="card-title mb-3 sm:mb-4">Location</h3>
                     <div className="text-muted-foreground font-medium text-sm sm:text-base">
                       {contactData?.location}
                     </div>
@@ -88,8 +88,8 @@ export default function ContactSection({ data }: ContactSectionProps) {
                         .returnType<React.ReactNode>()
                         .with('facebook', () => <FacebookIcon className="text-primary/60 h-8 w-8 " />)
                         .with('instagram', () => <InstagramIcon className="text-primary/60 h-8 w-8 " />)
-                        .with('x', () => <TwitterIcon className="text-primary/60 h-8 w-8" />)
                         .with('linkedin', () => <LinkedinIcon className="text-primary/60 h-8 w-8" />)
+                        .with('telegram', () => <TelegramIcon className="text-primary/60 h-8 w-8" />)
                         .with(P._, () => null)
                         .exhaustive()}
                     </a>
@@ -101,9 +101,9 @@ export default function ContactSection({ data }: ContactSectionProps) {
             <div className="w-full">
               <form
                 onSubmit={form.handleSubmit((values) => contactFormMutation.mutate(values))}
-                className="bg-primary-foreground border border-border rounded-xl p-4 sm:p-6 lg:p-8"
+                className="bg-primary-foreground border border-border rounded-xl p-4 sm:p-6 lg:p-6"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="col-span-1">
                     <label htmlFor="name" className="block text-muted-foreground uppercase text-xs font-semibold mb-2">
                       Full name <span className="text-error">*</span>
@@ -166,7 +166,7 @@ export default function ContactSection({ data }: ContactSectionProps) {
                     </label>
                     <textarea
                       {...form.register('message')}
-                      rows={4}
+                      rows={2}
                       className="text-sm w-full border border-border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                       placeholder="Write your message here..."
                     />

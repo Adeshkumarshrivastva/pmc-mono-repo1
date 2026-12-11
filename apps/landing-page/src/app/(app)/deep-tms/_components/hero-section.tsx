@@ -16,7 +16,7 @@ export default function HeroSection({ data }: HeroSectionProps) {
         <div className="max-w-7xl mx-auto mb-8 sm:mb-12 lg:mb-16 space-y-20">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12 xl:gap-16">
             <div className="space-y-4 lg:space-y-8">
-              <h1 className="text-3xl font-semibold text-primary sm:text-4xl lg:text-5xl">{data?.title}</h1>
+              <h1 className="page-title text-primary">{data?.title}</h1>
               {data?.description ? (
                 <div className="lg:text-lg">
                   <RichText data={data.description} disableContainer={true} />
@@ -42,7 +42,10 @@ export default function HeroSection({ data }: HeroSectionProps) {
           </div>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
             {data?.statCards?.map((stat, index) => (
-              <div key={index} className="rounded-2xl border border-border px-6 py-4 bg-card/20 space-y-4">
+              <div
+                key={index}
+                className="rounded-2xl border border-border px-6 py-4 bg-card/20 space-y-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              >
                 <div className="text-2xl text-muted-foreground font-medium font-display">{stat.title}</div>
                 <div className="font-semibold text-4xl">{stat.value}</div>
                 <div className="text-lg">{stat.description}</div>

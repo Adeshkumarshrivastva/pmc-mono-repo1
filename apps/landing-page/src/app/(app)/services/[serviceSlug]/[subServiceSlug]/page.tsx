@@ -1,13 +1,36 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+import { SITE_NAME, SITE_URL } from '@/lib/seo/site'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { getService, getServices } from '@/payload/actions'
 import { getURLFromMedia } from '@/payload/utils'
 import { Button } from '@/components/ui/button'
 import { CallIcon, LocationIcon, MailIcon } from '@/components/ui/icons'
 import Image from 'next/image'
+import { fitDescription, fitTitle } from '@/lib/seo/meta'
 
 type SubServicePageProps = {
   params: Promise<{ subServiceSlug: string }>
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ serviceSlug: string; subServiceSlug: string }> }): Promise<Metadata> {
+  const { serviceSlug, subServiceSlug } = await params
+  const service = await getService({ serviceSlug: subServiceSlug }).catch(() => null)
+  if (!service) return {}
+  const title = fitTitle(`${service.name} in Gurugram | ${SITE_NAME}`, `${service.name} in Gurugram | PMC`, `${service.name} in Gurugram`, `${service.name} | ${SITE_NAME}`)
+  const description = fitDescription(
+    `${service.name} in Gurugram at ${SITE_NAME}, Sector 51. Expert psychiatrists, therapists and Deep TMS for Delhi NCR. Book online or in person.`,
+    `${service.name} at ${SITE_NAME}, Sector 51 Gurugram. Expert psychiatrists and therapists for Delhi NCR. Book online or in person.`,
+    `${service.name} in Gurugram: expert psychiatrists and therapists at ${SITE_NAME}. Call +91 89205 30832 to book an online or in-person visit.`,
+  )
+  const url = `${SITE_URL}/services/${serviceSlug}/${subServiceSlug}`
+  return {
+    title: { absolute: title },
+    description,
+    keywords: [`${service.name} in Gurugram`, `${service.name} treatment`, `${service.name} in Delhi NCR`, `${service.name} online`, `best ${service.name} doctor Gurugram`],
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: 'website', siteName: SITE_NAME },
+  }
 }
 
 export default async function SubServicePage({ params }: SubServicePageProps) {
@@ -24,9 +47,9 @@ export default async function SubServicePage({ params }: SubServicePageProps) {
       <section className="w-full bg-accent">
         <div className="px-4 py-10 sm:px-6 sm:py-14 md:px-8 md:py-20 lg:px-12 lg:py-24">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-primary text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl lg:text-6xl text-center">
+            <h1 className="page-title text-primary text-center">
               {service.name}
-            </h2>
+            </h1>
 
             {/* Image and Description - 2 Column Layout */}
             <div className="mt-12 md:mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
@@ -82,9 +105,9 @@ export default async function SubServicePage({ params }: SubServicePageProps) {
         <section className="w-full bg-card">
           <div className="px-4 py-10 sm:px-6 sm:py-14 md:px-8 md:py-20 lg:px-12 lg:py-24">
             <div className="max-w-7xl mx-auto space-y-10 md:space-y-16">
-              <h3 className="text-primary-foreground text-3xl sm:text-4xl md:text-5xl font-semibold text-center">
+              <h2 className="section-title text-primary-foreground text-center">
                 {service?.name} Sub Services
-              </h3>
+              </h2>
 
               <div className="space-y-8 md:space-y-12">
                 {subServices.docs.map((sub: any) => {
@@ -93,10 +116,10 @@ export default async function SubServicePage({ params }: SubServicePageProps) {
                   return (
                     <article
                       key={sub.id}
-                      className="grid grid-cols-1 lg:grid-cols-5 gap-6 md:gap-8 bg-accent rounded-2xl shadow-md p-6 md:p-8"
+                      className="grid grid-cols-1 lg:grid-cols-5 gap-6 md:gap-8 bg-accent rounded-2xl shadow-md p-6 md:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                     >
                       <div className="lg:col-span-3 flex flex-col justify-center space-y-3 md:space-y-4">
-                        <h4 className="text-xl sm:text-2xl md:text-3xl font-semibold text-primary">{sub.name}</h4>
+                        <h3 className="card-title text-primary">{sub.name}</h3>
                         {sub.description && (
                           <div className="text-primary text-sm sm:text-base md:text-lg">
                             <RichText data={sub.description} className="prose prose-sm sm:prose-base lg:prose-lg" />

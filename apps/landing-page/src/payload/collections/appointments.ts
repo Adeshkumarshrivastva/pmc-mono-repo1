@@ -1,13 +1,17 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Appointments: CollectionConfig = {
   slug: 'appointments',
   admin: {
     description: 'These are trial session appointments',
+    hidden: hiddenFromNonAdmin,
   },
   access: {
     create: () => false,
+    read: adminAccess,
     update: () => false,
+    delete: adminAccess,
   },
   fields: [
     {
@@ -66,8 +70,18 @@ export const Appointments: CollectionConfig = {
       required: true,
       defaultValue: 0,
       admin: {
-        description: 'Amount in INR',
+        description: 'Amount in the currency below',
       },
+    },
+    {
+      name: 'currency',
+      label: 'Currency',
+      type: 'select',
+      options: [
+        { label: 'INR', value: 'INR' },
+        { label: 'AED', value: 'AED' },
+      ],
+      defaultValue: 'INR',
     },
     {
       name: 'paymentStatus',
@@ -81,6 +95,18 @@ export const Appointments: CollectionConfig = {
       ],
       defaultValue: 'unpaid',
       required: true,
+    },
+    {
+      name: 'category',
+      label: 'Booked From',
+      type: 'select',
+      options: [
+        { label: 'Deep TMS page', value: 'deep-tms' },
+        { label: 'Other pages', value: 'general' },
+      ],
+      admin: {
+        description: 'Used by the reception desk to file this under Deep TMS or Others.',
+      },
     },
     {
       name: 'orderId',

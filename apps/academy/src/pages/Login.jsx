@@ -11,7 +11,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 import IconButton from '@mui/material/IconButton';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import pmcLogo from '../assets/logo.svg';
+import pmcLogo from '../assets/pmclogo.svg';
 
 const lightFieldSx = {
   '& .MuiInputBase-input': { color: '#1a2e25' },
@@ -64,7 +64,7 @@ export default function Login({ onLogin }) {
       <Paper elevation={0} sx={{ width: '100%', maxWidth: 440, borderRadius: 4, p: { xs: 3, sm: 4.5 }, border: '1px solid #E8ECEA', background: '#FFFFFF', boxShadow: '0 20px 60px rgba(56,82,70,0.12)' }}>
         {/* Logo */}
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3.5 }}>
-          <Box component="img" src={pmcLogo} alt="PMC Global Academy" sx={{ width: 52, height: 52, borderRadius: '50%', mb: 1.5 }} />
+          <Box component="img" src={pmcLogo} alt="PMC Global Academy" sx={{ height: 72, width: 'auto', mb: 1.5 }} />
           <Typography sx={{ fontWeight: 800, fontSize: 15, color: '#1a2e25' }}>PMC Global Academy</Typography>
         </Box>
 

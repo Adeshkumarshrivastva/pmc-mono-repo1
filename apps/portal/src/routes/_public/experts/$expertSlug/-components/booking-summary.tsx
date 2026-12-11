@@ -9,6 +9,7 @@ import { DEFAULT_TIMEZONE, formatDateTimeRange } from '@/lib/date'
 import dayjs from '@/lib/dayjs'
 import { SERVICE_MODE_CONFIG } from '@/lib/service'
 import { getFileUrl } from '@/lib/utils'
+import { convertForCountry, useCountryPrices } from '@/lib/country-price'
 
 type BookingSummaryProps = {
   mode: BookingMode
@@ -17,7 +18,9 @@ type BookingSummaryProps = {
 }
 
 export default function BookingSummary({ mode, onBack, service }: BookingSummaryProps) {
-  const { getSelectedSlot } = useBooking()
+  const { getSelectedSlot, country } = useBooking()
+  const { data: countryPrices } = useCountryPrices()
+  const price = convertForCountry(service.price, service.currency, country, countryPrices)
   const selectedSlot = getSelectedSlot()
 
   return (
@@ -59,8 +62,8 @@ export default function BookingSummary({ mode, onBack, service }: BookingSummary
           <div className="flex items-center gap-2">
             <CreditCardIcon className="size-5 text-muted-foreground" />
             <div className="text-muted-foreground font-bold text-sm">
-              {CURRENCY_CONFIG[service.currency].symbol}
-              {service.price}
+              {CURRENCY_CONFIG[price.currency].symbol}
+              {price.amount}
             </div>
           </div>
           {service.availableModes.length === 1 ? (

@@ -71,7 +71,7 @@ export default function ScoreReport({
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">{reportTitle}</h1>
+            <h1 className="page-title text-foreground mb-2">{reportTitle}</h1>
             <p className="text-muted-foreground">Completed on {formatDate(timestamp)}</p>
           </div>
 

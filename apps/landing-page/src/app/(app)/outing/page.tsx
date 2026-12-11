@@ -22,7 +22,7 @@ export default async function OutingPage() {
 
           {/* Hero Section */}
           <div className="mb-12">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-primary mb-6">
+            <h1 className="page-title text-primary mb-6">
               {outingData.title || 'Mental Health Wellness Outing'}
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl">
@@ -45,7 +45,7 @@ export default async function OutingPage() {
           {/* Content Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
             <div className="space-y-6">
-              <h2 className="text-3xl font-semibold text-primary">About This Outing</h2>
+              <h2 className="section-title text-primary">About This Outing</h2>
               <div className="prose prose-lg max-w-none text-foreground">
                 {outingData.description ? (
                   <div dangerouslySetInnerHTML={{ __html: outingData.description }} />
@@ -59,7 +59,7 @@ export default async function OutingPage() {
             </div>
 
             <div className="space-y-6">
-              <h2 className="text-3xl font-semibold text-primary">What's Included</h2>
+              <h2 className="section-title text-primary">What's Included</h2>
               <ul className="space-y-4">
                 {outingData.features && outingData.features.length > 0 ? (
                   outingData.features.map((feature: any, index: number) => (
@@ -112,7 +112,7 @@ export default async function OutingPage() {
 
           {/* CTA Section */}
           <div className="bg-primary/10 border border-primary/20 rounded-2xl p-8 sm:p-12 text-center">
-            <h2 className="text-3xl sm:text-4xl font-bold text-primary mb-4">
+            <h2 className="section-title text-primary mb-4">
               Ready to Join Us?
             </h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">

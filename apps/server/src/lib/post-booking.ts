@@ -6,6 +6,7 @@ import { createGoogleCalendarEvent } from './google-calendar'
 import { sendWhatsappMessageByTemplate } from './whatsapp'
 import { getErrorMessage } from './utils'
 import { getInPersonLocation } from './location'
+import { isMailerConfigured, sendMail } from './mailer'
 import BookingConfirmationForExpert from '../emails/booking-confirmation-expert'
 import BookingConfirmationForPatient from '../emails/booking-confirmation-patient'
 import type { Booking, Expert, Patient, Service, User } from '../generated/prisma'
@@ -36,21 +37,36 @@ type HandlePostBookingResult = {
 export async function handlePostBooking(params: HandlePostBookingProps): Promise<HandlePostBookingResult> {
   const { booking, orderId } = params
 
-  // Run all operations in parallel (non-blocking)
-  const [googleCalendarEvent] = await Promise.all([
-    createCalendarEvent(booking),
-    sendEmailNotifications(booking, orderId),
-    sendWhatsAppNotifications(booking),
+  // The Meet link only exists once the calendar event does, and both confirmation emails carry it
+  const googleCalendarEvent = await createCalendarEvent(booking)
+  const confirmed: BookingWithRelations = googleCalendarEvent?.meetLink
+    ? { ...booking, virtualLocation: { type: 'google_meet', meetLink: googleCalendarEvent.meetLink } }
+    : booking
+
+  // A notification failing must never stop the booking from being confirmed
+  await Promise.all([
+    sendEmailNotifications(confirmed, orderId).catch((error) =>
+      logger.error(`Failed to send booking emails: ${getErrorMessage(error)} [bookingId=${booking.id}]`),
+    ),
+    sendWhatsAppNotifications(confirmed),
   ])
 
   return { googleCalendarEvent }
 }
 
+// The booking form's email, else the patient's own login email — phone-OTP accounts only
+// have a placeholder `<phone>@pmc.com` address, which never receives mail
+function patientEmailOf(booking: BookingWithRelations) {
+  const loginEmail = booking.patient.user.email
+  return booking.patientEmail || (loginEmail && !loginEmail.endsWith('@pmc.com') ? loginEmail : null)
+}
+
 async function createCalendarEvent(booking: BookingWithRelations) {
   try {
     const attendees = [booking.expert.user.email]
-    if (booking.patientEmail) {
-      attendees.push(booking.patientEmail)
+    const patientEmail = patientEmailOf(booking)
+    if (patientEmail) {
+      attendees.push(patientEmail)
     }
 
     const event = await createGoogleCalendarEvent({
@@ -85,6 +101,12 @@ export async function sendEmail(params: {
   const { to, cc, subject, htmlContent, recipientType, bookingId } = params
 
   try {
+    if (isMailerConfigured()) {
+      await sendMail({ to, cc, subject, html: htmlContent, fromName: 'Positive Mind Care' })
+      logger.info(`Booking confirmation email sent to ${recipientType}: ${to}`)
+      return
+    }
+    // SES needs AWS credentials in the environment; SMTP above is what's set up for this app
     await sesClient.send(
       new SendEmailCommand({
         FromEmailAddress: config.email.emailSender,
@@ -124,16 +146,19 @@ async function sendEmailNotifications(booking: BookingWithRelations, orderId: st
   )
 
   // Send email to patient if email is available
-  if (booking.patientEmail) {
+  const patientEmail = patientEmailOf(booking)
+  if (patientEmail) {
     emailPromises.push(
       sendEmail({
-        to: booking.patientEmail,
+        to: patientEmail,
         subject: `Booking Confirmed - ${booking.serviceName} with ${booking.expert.user.name}`,
         htmlContent: await render(BookingConfirmationForPatient({ booking, orderId })),
         recipientType: 'patient',
         bookingId: booking.id,
       }),
     )
+  } else {
+    logger.warn(`Patient email missing, skipping confirmation email: bookingId=${booking.id}`)
   }
 
   await Promise.allSettled(emailPromises)

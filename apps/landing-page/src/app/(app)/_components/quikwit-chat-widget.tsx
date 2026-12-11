@@ -15,6 +15,12 @@ import Script from 'next/script'
 // adopted stylesheet rule outright, and re-assert it on an interval in case the widget
 // re-renders and resets it. Positioned clear of FloatingWhatsapp's icon (fixed at
 // right-16, i.e. 64px inset, +8px margin at sm+).
+// Once the widget has shown its own proactive greeting bubble in this browser tab, any later one
+// (e.g. navigating away from and back to a page that remounts nothing - the widget itself lives in
+// the root layout - but the widget's own internal logic re-opens the greeting on certain route
+// changes) gets closed again immediately instead of staying up a second time.
+const GREETING_SHOWN_KEY = 'pmc_quikwit_greeting_shown'
+
 export default function QuikwitChatWidget() {
   useEffect(() => {
     const host = document.querySelector('chat-widget') as HTMLElement | null
@@ -35,9 +41,42 @@ export default function QuikwitChatWidget() {
     applyPosition()
     const interval = setInterval(applyPosition, 300)
     window.addEventListener('resize', applyPosition)
+
+    // The widget opens itself (not via our openQuikwitChatWidget()) by adding a non-minimized /
+    // open-state class or attribute to the host element when it wants to show the proactive
+    // greeting. We can't see its internals, so watch for any attribute/class change on the host
+    // and close it right back down with its own close()/minimize() if we've already allowed one.
+    const widget = host as HTMLElement & { close?: () => void; minimize?: () => void }
+    const hasShownGreeting = () => {
+      try {
+        return sessionStorage.getItem(GREETING_SHOWN_KEY) === '1'
+      } catch {
+        return false
+      }
+    }
+    const markGreetingShown = () => {
+      try {
+        sessionStorage.setItem(GREETING_SHOWN_KEY, '1')
+      } catch {
+        // storage blocked — nothing we can persist, just let it behave like a fresh session
+      }
+    }
+
+    const observer = new MutationObserver(() => {
+      const isOpen = !host.hasAttribute('minimized')
+      if (!isOpen) return
+      if (hasShownGreeting()) {
+        widget.close?.() ?? widget.minimize?.() ?? host.setAttribute('minimized', '')
+      } else {
+        markGreetingShown()
+      }
+    })
+    observer.observe(host, { attributes: true, attributeFilter: ['minimized', 'class'] })
+
     return () => {
       clearInterval(interval)
       window.removeEventListener('resize', applyPosition)
+      observer.disconnect()
     }
   }, [])
 

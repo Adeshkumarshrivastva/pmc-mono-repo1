@@ -3,6 +3,11 @@ import type { GlobalConfig } from 'payload'
 export const Home: GlobalConfig = {
   slug: 'home',
   label: 'Home',
+  // Public page content (already shown to everyone on the site) — readable
+  // without a login so the PMC mobile app can show the same Ambassador page.
+  access: {
+    read: () => true,
+  },
   fields: [
     {
       name: 'heroSection',

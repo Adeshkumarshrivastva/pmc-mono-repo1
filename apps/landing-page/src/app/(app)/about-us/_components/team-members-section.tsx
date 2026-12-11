@@ -48,7 +48,7 @@ export default function TeamMembersSection({ data }: TeamMembersSectionProps) {
                       <div className="h-[350px] w-full relative">
                         <Image
                           src={getURLFromMedia(member?.image ?? '')}
-                          alt={member?.memberName ?? ''}
+                          alt={member?.memberName || 'Positive Mind Care team member'}
                           fill
                           className="object-cover"
                         />
@@ -71,7 +71,7 @@ export default function TeamMembersSection({ data }: TeamMembersSectionProps) {
                     <div className="absolute inset-0 backface-hidden rotate-y-180 flex flex-col p-6 justify-between bg-cover bg-center bg-no-repeat">
                       <Image
                         src={getURLFromMedia(member?.image ?? '')}
-                        alt={member?.memberName ?? ''}
+                        alt={member?.memberName || 'Positive Mind Care team member'}
                         fill
                         className="object-cover"
                       />

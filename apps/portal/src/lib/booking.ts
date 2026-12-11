@@ -23,6 +23,10 @@ export const CURRENCY_CONFIG: Record<string, { symbol: string }> = {
   INR: { symbol: '₹' },
   USD: { symbol: '$' },
   EUR: { symbol: '€' },
+  GBP: { symbol: '£' },
+  CAD: { symbol: 'C$' },
+  AUD: { symbol: 'A$' },
+  AED: { symbol: 'AED ' },
 } as const
 
 export type Booking = InferResponseType<HonoClient['server']['experts']['bookings']['$get'], 200>['bookings'][number]

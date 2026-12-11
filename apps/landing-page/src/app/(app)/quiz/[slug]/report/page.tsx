@@ -90,7 +90,7 @@ export default function QuizReportPage() {
             Back to Assessment
           </Button>
 
-          <h1 className="text-3xl font-bold text-foreground mb-2">{reportData.quizTitle} - Assessment Report</h1>
+          <h1 className="page-title text-foreground mb-2">{reportData.quizTitle} - Assessment Report</h1>
           <p className="text-muted-foreground">Completed on {formatDate(reportData.timestamp)}</p>
         </div>
 

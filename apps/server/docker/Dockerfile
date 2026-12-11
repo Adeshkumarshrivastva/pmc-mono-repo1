@@ -43,6 +43,9 @@ WORKDIR /app
 
 COPY --from=build /app/apps/server/dist ./dist
 COPY --from=build /app/apps/server/src/generated/prisma ./src/generated/prisma
+# getLogoAsBase64() reads this at runtime (bill/prescription PDFs) - was previously
+# missing from the release image, so the logo silently failed to embed.
+COPY --from=build /app/apps/server/src/static ./src/static
 
 ENV PORT=4000
 

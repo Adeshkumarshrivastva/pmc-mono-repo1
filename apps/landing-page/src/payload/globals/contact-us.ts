@@ -1,11 +1,17 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const ContactUs: GlobalConfig = {
   slug: 'contact-us',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Contact Us',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   fields: [
     {
       name: 'contactUs',

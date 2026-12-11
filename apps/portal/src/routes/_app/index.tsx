@@ -19,6 +19,11 @@ export const Route = createFileRoute('/_app/')({
     if (session.data.user.role === 'ADMIN') {
       throw redirect({ to: '/admin/dashboard' })
     }
+    if (session.data.user.role === 'RECEPTION') {
+      throw redirect({
+        to: session.data.user.receptionLevel === 'ASSISTANT' ? '/reception/billing/new' : '/reception/dashboard',
+      })
+    }
 
     return { session: session.data }
   },

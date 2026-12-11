@@ -40,7 +40,7 @@ export default function InternshipPage() {
     <div className="w-full bg-accent">
       <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-12 lg:py-20">
         <div className="bg-white rounded-xl shadow-md border p-8 sm:p-10">
-          <h1 className="text-4xl sm:text-5xl font-semibold mb-6 text-primary">Apply for Internship</h1>
+          <h1 className="page-title mb-6 text-primary">Apply for Internship</h1>
           <p className="text-lg sm:text-xl mb-10">
             Fill out the form below to submit your internship application. We will get back to you soon.
           </p>

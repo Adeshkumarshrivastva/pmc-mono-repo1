@@ -13,7 +13,7 @@ export default async function ReturnPolicyPage() {
       <div className="max-w-4xl mx-auto px-4 py-10 sm:px-6 sm:py-14 lg:px-12 lg:py-20 xl:px-16 xl:py-24">
         {/* Header */}
         <div className="mb-8 sm:mb-12">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-primary mb-4">
+          <h1 className="page-title text-primary mb-4">
             {data.title}
           </h1>
           {data.lastUpdated && (

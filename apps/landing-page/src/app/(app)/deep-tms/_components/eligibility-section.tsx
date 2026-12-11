@@ -31,21 +31,29 @@ export function EligibilitySection({ data }: EligibilityProps) {
               {data?.eligibilityList &&
                 data.eligibilityList.length > 0 &&
                 data.eligibilityList.map((currentEligibility) => (
-                  <p key={currentEligibility.id} className="text-lg">
+                  <p key={currentEligibility.id} className="text-base">
                     {currentEligibility.addEligibility}
                   </p>
                 ))}
             </div>
           </div>
-          {data?.action ? (
-            <AppointmentForm
-              trigger={
-                <Button variant="default" icon={<CallIcon />} className="w-full sm:w-auto">
-                  {data.action}
-                </Button>
-              }
-            />
-          ) : null}
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center w-full sm:w-auto">
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto border-primary text-primary bg-white hover:bg-primary hover:text-primary-foreground"
+            >
+              Let&apos;s Check
+            </Button>
+            {data?.action ? (
+              <AppointmentForm
+                trigger={
+                  <Button variant="default" icon={<CallIcon />} className="w-full sm:w-auto">
+                    {data.action}
+                  </Button>
+                }
+              />
+            ) : null}
+          </div>
         </div>
       </div>
     </div>

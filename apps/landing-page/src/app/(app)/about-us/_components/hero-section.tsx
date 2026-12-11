@@ -18,7 +18,7 @@ export default function HeroSection({ data }: HeroSectionProps) {
             </div>
             <div className="mt-3 grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-12">
               <div className="space-y-4">
-                <h2 className="text-2xl font-semibold leading-tight sm:text-3xl md:text-5xl">{data?.heading}</h2>
+                <h1 className="page-title">{data?.heading}</h1>
               </div>
 
               <div className="flex flex-col justify-center space-y-4 md:space-y-6">
@@ -34,7 +34,7 @@ export default function HeroSection({ data }: HeroSectionProps) {
             {data?.overlayContent?.overlayImage && (
               <Image
                 src={getURLFromMedia(data?.overlayContent?.overlayImage ?? '')}
-                alt={data?.overlayContent?.heading || ''}
+                alt={data?.overlayContent?.heading || 'About Positive Mind Care'}
                 fill
                 className="object-cover object-[center_30%]"
                 priority

@@ -14,7 +14,11 @@ export async function getBlogs({ limit, sort, page, search, category }: GetBlogs
     }
   }
 
-  if (category && category !== 'View All') {
+  if (category === 'Festival') {
+    where.isFestival = {
+      equals: true,
+    }
+  } else if (category && category !== 'View All') {
     where['category.name'] = {
       equals: category,
     }

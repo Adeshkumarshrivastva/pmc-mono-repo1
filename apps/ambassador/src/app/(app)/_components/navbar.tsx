@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 const outlineBtn =
-  'h-10 rounded-lg border-background px-4 font-normal text-background md:h-12 md:px-6 md:text-lg'
+  'h-10 shrink-0 whitespace-nowrap rounded-lg border-background px-4 font-normal text-background md:h-12 md:px-6 md:text-lg'
 
 export default function Navbar() {
   const [hamburger, setHamburger] = useState(false)
@@ -33,16 +33,12 @@ export default function Navbar() {
   const isAdmin = session?.user?.type === 'ADMIN'
 
   return (
-    <header className="sticky top-0 z-50 h-20 bg-primary text-primary-foreground shadow">
+    <header className="sticky top-0 z-50 h-24 bg-primary text-primary-foreground shadow">
       <nav className="mx-auto flex h-full items-center justify-between px-4 py-2">
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
-          <Logo className="size-16" />
-          <div className="text-left">
-            <div className="text-2xl font-semibold leading-tight">Positive</div>
-            <div className="text-base leading-tight">Mind Care</div>
-          </div>
+          <Logo className="w-auto max-w-none shrink-0" style={{ height: 80 }} />
         </Link>
 
         {/* ── Desktop nav ── */}
@@ -60,7 +56,7 @@ export default function Navbar() {
               <Link href="/enroll">
                 <Button
                   variant="secondary"
-                  className="h-10 rounded-lg bg-background px-4 text-primary hover:bg-background/80 md:h-12 md:px-6 md:text-lg"
+                  className="h-10 shrink-0 whitespace-nowrap rounded-lg bg-background px-4 text-primary hover:bg-background/80 md:h-12 md:px-6 md:text-lg"
                 >
                   <span>Enroll Now</span>
                   <ArrowRight className="ml-2 size-5" />

@@ -46,6 +46,9 @@ NEXT_OUTPUT=standalone \
 NEXT_PUBLIC_APP_URL="${AMBASSADOR_APP_URL:-https://srv1909662.hstgr.cloud/ambassador-app}" \
   pnpm --filter @pmc/ambassador run build
 
+echo "==> Building HRMS module (Next.js standalone, basePath /hrms-app)"
+NEXT_OUTPUT=standalone pnpm --filter @pmc/hrms run build
+
 echo "==> Installing academy backend dependencies"
 # apps/academy/server is a plain npm project and is NOT matched by the `apps/*`
 # workspace glob, so the root pnpm install above skips it entirely. It runs from
@@ -71,6 +74,13 @@ mkdir -p "$AMB_STANDALONE/.next"
 cp -r "$REPO/apps/ambassador/.next/static" "$AMB_STANDALONE/.next/static"
 cp -r "$REPO/apps/ambassador/public"       "$AMB_STANDALONE/public"
 
+HRMS_STANDALONE="$REPO/apps/hrms/.next/standalone/apps/hrms"
+rm -rf "$HRMS_STANDALONE/.next/static" "$HRMS_STANDALONE/public" "$HRMS_STANDALONE/assets"
+mkdir -p "$HRMS_STANDALONE/.next"
+cp -r "$REPO/apps/hrms/.next/static" "$HRMS_STANDALONE/.next/static"
+cp -r "$REPO/apps/hrms/public"       "$HRMS_STANDALONE/public"
+cp -r "$REPO/apps/hrms/assets"       "$HRMS_STANDALONE/assets"
+
 echo "==> Publishing portal build to $WEBROOT/portal"
 # Directory name must stay 'portal' so it matches the /portal URL prefix that
 # nginx serves with a plain `root` (see nginx-pmc.conf).
@@ -88,10 +98,10 @@ echo "==> Fixing ownership"
 chown -R "$APP_USER:$APP_USER" "$REPO"
 
 echo "==> Restarting services"
-systemctl restart pmc-server pmc-landing pmc-academy pmc-ambassador
+systemctl restart pmc-server pmc-landing pmc-academy pmc-ambassador pmc-hrms
 systemctl reload nginx
 
 echo "==> Status"
-systemctl --no-pager --lines=0 status pmc-server pmc-landing pmc-academy pmc-ambassador | grep -E 'Active:|●' || true
+systemctl --no-pager --lines=0 status pmc-server pmc-landing pmc-academy pmc-ambassador pmc-hrms | grep -E 'Active:|●' || true
 echo "Done. If apps/server/prisma/schema.prisma changed, also run:"
 echo "  cd $REPO && pnpm --filter @pmc/server run db:push"

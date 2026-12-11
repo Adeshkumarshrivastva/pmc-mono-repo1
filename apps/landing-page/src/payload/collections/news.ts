@@ -1,14 +1,18 @@
 import type { CollectionConfig } from 'payload'
+import { adminOrSocialMediaAccess } from '../access/roles'
 
 export const News: CollectionConfig = {
   slug: 'news',
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedAt'],
+    group: 'Awareness',
   },
   access: {
-    create: () => true,
+    create: adminOrSocialMediaAccess,
     read: () => true,
+    update: adminOrSocialMediaAccess,
+    delete: adminOrSocialMediaAccess,
   },
   fields: [
     {
@@ -88,6 +92,15 @@ export const News: CollectionConfig = {
           label: 'Potential Audiences',
           admin: {
             description: 'e.g., 104760 visit/month',
+          },
+        },
+        {
+          name: 'prDate',
+          type: 'date',
+          label: 'PR Date',
+          admin: {
+            description: 'The date this PR was published on this outlet. Leave empty to use "Published At" above.',
+            date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' },
           },
         },
         {

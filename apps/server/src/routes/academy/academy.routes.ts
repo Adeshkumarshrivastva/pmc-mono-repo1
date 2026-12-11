@@ -2,13 +2,14 @@ import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import type { HonoContext } from '../../lib/context'
 import { authMiddleware, requirePermission } from '../../middleware/auth.middleware'
+import { requireInternalSecret } from '../../middleware/internal.middleware'
 import { resolveAcademyIdentity } from './academy.identity'
 import { createCourseInput, listCoursesInput, updateCourseInput } from './academy.input'
 import { createCourse, deleteCourse, getCourse, listCourses, updateCourse } from './academy.service'
 import { materialIdInput, uploadMaterialInput } from './materials.input'
 import { deleteMaterial, downloadMaterial, getMaterialAccess, listMaterials, uploadMaterial } from './materials.service'
-import { createPurchaseOrderInput } from './purchases.input'
-import { allPurchases, createPurchaseOrder, myPurchases, purchaseStats, skipPurchase } from './purchases.service'
+import { claimAmbassadorInput, confirmPurchaseInput, createPurchaseOrderInput } from './purchases.input'
+import { allPurchases, claimAmbassadorPurchase, confirmPurchase, createPurchaseOrder, myPurchases, purchaseStats } from './purchases.service'
 import { courseGroupInput, finalAssessmentSubmitInput, quizAnswersInput } from './quiz.input'
 import {
   getCourseCertificate,
@@ -93,14 +94,26 @@ export const academyApp = new Hono<{ Variables: HonoContext }>()
     deleteMaterial(c, materialIdInput.parse({ materialId: c.req.param('materialId') })),
   )
 
-  // --- Purchases — raises a real Razorpay order; the webhook in
-  // webhooks.routes.ts confirms it. ---
+  // --- Purchases — raises a real Razorpay order; confirmed either right
+  // after checkout (POST .../confirm, signature-verified) or by the webhook
+  // in webhooks.routes.ts if that's registered too. ---
   .post('/purchases', resolveAcademyIdentity, zValidator('json', createPurchaseOrderInput), async (c) =>
     createPurchaseOrder(c, c.req.valid('json')),
   )
-  // Temporary testing shortcut — see skipPurchase's doc comment.
-  .post('/purchases/skip', resolveAcademyIdentity, zValidator('json', createPurchaseOrderInput), async (c) =>
-    skipPurchase(c, c.req.valid('json')),
+  .post(
+    '/purchases/:purchaseId/confirm',
+    resolveAcademyIdentity,
+    zValidator('json', confirmPurchaseInput),
+    async (c) => confirmPurchase(c, c.req.param('purchaseId'), c.req.valid('json')),
+  )
+  // Free course for approved ambassadors — called server-to-server by the academy Express app,
+  // which supplies the logged-in user's verified phone.
+  .post(
+    '/purchases/ambassador',
+    requireInternalSecret,
+    resolveAcademyIdentity,
+    zValidator('json', claimAmbassadorInput),
+    async (c) => claimAmbassadorPurchase(c, c.req.valid('json')),
   )
   .get('/purchases/me', resolveAcademyIdentity, async (c) => myPurchases(c))
   .get('/purchases', authMiddleware, requirePermission(['ADMIN']), async (c) => allPurchases(c))

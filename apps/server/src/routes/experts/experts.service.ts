@@ -991,6 +991,7 @@ export async function getExpertDashboard(c: C) {
             expertId: expert.id,
           },
           status: 'COMPLETED',
+          amountCurrency: 'INR',
         },
         _sum: {
           amountPaid: true,

@@ -44,9 +44,9 @@ export const contactSection: Field = {
 
               options: [
                 { label: 'Facebook', value: 'facebook' },
-                { label: 'X (Twitter)', value: 'x' },
                 { label: 'LinkedIn', value: 'linkedin' },
                 { label: 'Instagram', value: 'instagram' },
+                { label: 'Telegram', value: 'telegram' },
               ],
             },
             {

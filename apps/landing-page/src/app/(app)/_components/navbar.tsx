@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, MenuIcon, Download, X, CheckCircle2, Loader2, MessageCircle } from 'lucide-react'
+import { ChevronDown, ChevronRight, MenuIcon, Download, X, CheckCircle2, Star } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import * as z from 'zod'
 import { Logo } from '@/components/ui/logo'
@@ -17,8 +17,9 @@ import { cn } from '@/lib/utils'
 import { apiUrl } from '@/lib/api'
 import { ACADEMY_APP_URL } from '@/lib/academy'
 import { AMBASSADOR_APP_URL } from '@/lib/ambassador'
-import { openQuikwitChatWidget } from './quikwit-chat-widget'
 import { toSiteHref } from '@/lib/links'
+import { COUNTRIES, useCountry } from '@/lib/country'
+import CountrySwitcher from './country-switcher'
 
 type NavbarProps = { services: Service[] }
 
@@ -36,7 +37,7 @@ const NAV_ITEMS = [
 const EXTERNAL_NAV_ITEMS = [
   { id: 'ambassador', href: AMBASSADOR_APP_URL, label: 'Ambassador', external: true },
   { id: 'academy', href: ACADEMY_APP_URL, label: 'PMC Academy', external: true },
-  { id: 'souvenir', href: '/souvenir', label: 'Souvenir', external: false },
+  { id: 'offers', href: '/offers', label: 'Offers', external: false },
 ] as const
 
 const AWARENESS_ITEMS = [
@@ -45,13 +46,16 @@ const AWARENESS_ITEMS = [
   { id: 'internship', href: '/internship', label: 'Internship' },
   { id: 'events', href: '/events', label: 'Events & Camp' },
   { id: 'news', href: '/news', label: 'News' },
+  { id: 'social-media', href: '/social-media', label: 'Social Media' },
   // { id: 'camps', href: '/camps', label: 'Camps' },
 ] as const
 
 const HOVER_DELAY = 400
 
-// Served from apps/landing-page/public/app-release.apk
-const APP_DOWNLOAD_URL = '/app-release.apk'
+const LOGGED_IN_STORAGE_KEY = 'pmc-logged-in'
+
+// Now live on the Play Store — the app's own listing page there.
+const APP_DOWNLOAD_URL = 'https://play.google.com/store/apps/details?id=com.positivemindcare.app&hl=en_IN'
 
 const APP_DOWNLOAD_FEATURES = [
   'Book appointments in seconds',
@@ -61,18 +65,9 @@ const APP_DOWNLOAD_FEATURES = [
 
 export default function Navbar({ services }: NavbarProps) {
   const pathname = usePathname()
+  const homeHref = COUNTRIES[useCountry()].home
   const [sheetOpen, setSheetOpen] = useState(false)
   const [isAppDownloadModalOpen, setIsAppDownloadModalOpen] = useState(false)
-  const [isAppDownloading, setIsAppDownloading] = useState(false)
-
-  const handleAppDownloadClick = () => {
-    if (isAppDownloading) return
-
-    setIsAppDownloading(true)
-    window.setTimeout(() => {
-      setIsAppDownloading(false)
-    }, 2500)
-  }
 
   const handleAppDownloadModalOpen = () => {
     setIsAppDownloadModalOpen(true)
@@ -80,7 +75,6 @@ export default function Navbar({ services }: NavbarProps) {
 
   const handleAppDownloadModalClose = () => {
     setIsAppDownloadModalOpen(false)
-    setIsAppDownloading(false)
   }
 
   // Radix leaves `pointer-events: none` stuck on <body> when this dialog opens in the same tick as the
@@ -97,12 +91,18 @@ export default function Navbar({ services }: NavbarProps) {
     return () => window.clearTimeout(timer)
   }, [isAppDownloadModalOpen])
 
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     queryKey: ['get-user'],
     queryFn: async () => {
       const res = await fetch(apiUrl('/server/auth/get-session'), {
         credentials: 'include',
       })
+
+      // A failed request (server down, network blip) says nothing about the session —
+      // throw so react-query keeps the last known state instead of flipping to SIGN IN.
+      if (!res.ok) {
+        throw new Error(`get-session failed with ${res.status}`)
+      }
 
       const data = await res.json()
       const parsed = z
@@ -120,12 +120,33 @@ export default function Navbar({ services }: NavbarProps) {
     },
   })
 
-  const isUserLoggedIn = data?.user && data.user.id
+  // Last known sign-in state, so a page load shows DASHBOARD straight away instead of
+  // flashing SIGN IN while the session check is still in flight. Read after mount to
+  // keep the server-rendered markup and first client render identical.
+  const [wasLoggedIn, setWasLoggedIn] = useState(false)
 
-  const SHOW_BOOKING_BUTTON_ON_ROUTES = ['/', '/deep-tms', '/about-us', '/services']
+  useEffect(() => {
+    try {
+      setWasLoggedIn(window.localStorage.getItem(LOGGED_IN_STORAGE_KEY) === '1')
+    } catch {
+      // storage blocked (private mode etc.) — just wait for the session check
+    }
+  }, [])
 
-  const showBookingButton =
-    pathname === '/' || SHOW_BOOKING_BUTTON_ON_ROUTES.some((route) => route !== '/' && pathname.startsWith(route))
+  useEffect(() => {
+    if (data === undefined) return
+    try {
+      if (data?.user.id) {
+        window.localStorage.setItem(LOGGED_IN_STORAGE_KEY, '1')
+      } else {
+        window.localStorage.removeItem(LOGGED_IN_STORAGE_KEY)
+      }
+    } catch {
+      // storage blocked — the live session check still drives the button
+    }
+  }, [data])
+
+  const isUserLoggedIn = data === undefined ? wasLoggedIn : Boolean(data?.user.id)
 
   const portalPath =
     typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:5173' : '/portal'
@@ -133,16 +154,12 @@ export default function Navbar({ services }: NavbarProps) {
   return (
     <header className="sticky top-0 z-50 bg-primary text-primary-foreground shadow" style={{ height: NAVBAR_HEIGHT }}>
       <nav className="flex items-center justify-between h-full px-4 py-2 mx-auto">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <Logo className="size-10" />
-          <div className="text-left">
-            <div className="text-lg font-semibold leading-tight">Positive</div>
-            <div className="text-sm leading-tight">Mind Care</div>
-          </div>
+        <Link href={homeHref} aria-label="Positive Mind Care" className="flex items-center shrink-0 mr-2">
+          <Logo className="h-[76px] w-auto" />
         </Link>
 
         <div
-          className="flex-1 min-w-0 hidden xl:flex items-center justify-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex-1 min-w-0 hidden xl:flex items-center justify-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = `/${pathname.split('/')[1]}` === item.href
@@ -154,9 +171,9 @@ export default function Navbar({ services }: NavbarProps) {
               return (
                 <Link
                   key={item.id}
-                  href={toSiteHref(item.href)}
+                  href={item.id === 'home' ? homeHref : toSiteHref(item.href)}
                   className={cn(
-                    'text-sm font-semibold rounded-md px-1.5 py-1 transition-colors whitespace-nowrap',
+                    'text-sm font-semibold rounded-md px-0.5 py-1 transition-colors whitespace-nowrap',
                     isActive ? 'text-primary-foreground' : 'text-primary-foreground/50 hover:text-primary-foreground',
                   )}
                 >
@@ -165,37 +182,33 @@ export default function Navbar({ services }: NavbarProps) {
               )
             }
           })}
-          <div className="flex items-center gap-1.5 border-l border-primary-foreground/20 pl-3">
-            {EXTERNAL_NAV_ITEMS.map((item) => {
-              const isActive = pathname.startsWith(item.href)
-              const className = cn(
-                'text-xs font-semibold rounded-full border border-primary-foreground/40 px-2.5 py-0.5 transition-colors whitespace-nowrap',
-                isActive
-                  ? 'bg-primary-foreground text-primary'
-                  : 'text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground hover:border-primary-foreground',
-              )
+          {EXTERNAL_NAV_ITEMS.map((item) => {
+            const isActive = pathname.startsWith(item.href)
+            const className = cn(
+              'text-sm font-semibold rounded-md px-0.5 py-1 transition-colors whitespace-nowrap',
+              isActive ? 'text-primary-foreground' : 'text-primary-foreground/50 hover:text-primary-foreground',
+            )
 
-              // Another app on the same domain — needs a real navigation, not a
-              // client-side route resolve.
-              if (item.external) {
-                return (
-                  <a key={item.id} href={toSiteHref(item.href)} className={className}>
-                    {item.label}
-                  </a>
-                )
-              }
-
+            // Another app on the same domain — needs a real navigation, not a
+            // client-side route resolve.
+            if (item.external) {
               return (
-                <Link key={item.id} href={toSiteHref(item.href)} className={className}>
+                <a key={item.id} href={toSiteHref(item.href)} className={className}>
                   {item.label}
-                </Link>
+                </a>
               )
-            })}
-          </div>
+            }
+
+            return (
+              <Link key={item.id} href={toSiteHref(item.href)} className={className}>
+                {item.label}
+              </Link>
+            )
+          })}
           <Link
             href="/contact-us"
             className={cn(
-              'text-sm font-semibold rounded-md px-1.5 py-1 transition-colors whitespace-nowrap',
+              'text-sm font-semibold rounded-md px-0.5 py-1 transition-colors whitespace-nowrap',
               `/${pathname.split('/')[1]}` === '/contact-us'
                 ? 'text-primary-foreground'
                 : 'text-primary-foreground/50 hover:text-primary-foreground',
@@ -203,42 +216,42 @@ export default function Navbar({ services }: NavbarProps) {
           >
             Contact
           </Link>
-        </div>
-        <div className="hidden xl:flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={openQuikwitChatWidget}
-            className="flex items-center gap-1.5 text-xs font-semibold rounded-full border border-primary-foreground/40 px-2.5 py-1 text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground hover:border-primary-foreground transition-colors whitespace-nowrap shrink-0"
+          {/* Own review system hidden for now — home page shows Google reviews.
+          <Link
+            href="/reviews"
+            className="flex items-center gap-1 text-sm font-semibold rounded-md px-0.5 py-1 text-primary-foreground/50 hover:text-primary-foreground transition-colors whitespace-nowrap shrink-0"
           >
-            <MessageCircle className="size-3.5" />
-            Dr Psy
-          </button>
-
+            <Star className="size-3.5 shrink-0" />
+            Reviews
+          </Link>
+          */}
           <button
             type="button"
             onClick={handleAppDownloadModalOpen}
-            className="flex items-center gap-1.5 text-xs font-semibold rounded-full border border-primary-foreground/40 px-2.5 py-1 text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground hover:border-primary-foreground transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1 text-sm font-semibold rounded-md px-0.5 py-1 text-primary-foreground/50 hover:text-primary-foreground transition-colors whitespace-nowrap shrink-0"
           >
-            <Download className="size-3.5" />
+            <Download className="size-3.5 shrink-0" />
             Get the App
           </button>
-          {showBookingButton && (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={isPending}
-              className="shrink-0 whitespace-nowrap"
-              onClick={() => {
-                if (isUserLoggedIn) {
-                  window.location.href = portalPath
-                } else {
-                  window.location.href = `${portalPath}/login`
-                }
-              }}
-            >
-              {isUserLoggedIn ? 'DASHBOARD' : 'SIGN IN'}
-            </Button>
-          )}
+        </div>
+        <div className="ml-auto mr-3 xl:mr-0 xl:ml-1 shrink-0">
+          <CountrySwitcher />
+        </div>
+        <div className="hidden xl:flex items-center gap-1.5 shrink-0 ml-1">
+          <Button
+            variant="secondary"
+            size="sm"
+            className="shrink-0 whitespace-nowrap"
+            onClick={() => {
+              if (isUserLoggedIn) {
+                window.location.href = portalPath
+              } else {
+                window.location.href = `${portalPath}/login`
+              }
+            }}
+          >
+            {isUserLoggedIn ? 'DASHBOARD' : 'SIGN IN'}
+          </Button>
         </div>
 
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -274,7 +287,7 @@ export default function Navbar({ services }: NavbarProps) {
 
                     return (
                       <div key={link.id} className="text-lg">
-                        <Link href={toSiteHref(link.href)} onClick={() => setSheetOpen(false)}>
+                        <Link href={link.id === 'home' ? homeHref : toSiteHref(link.href)} onClick={() => setSheetOpen(false)}>
                           {link.label}
                         </Link>
                       </div>
@@ -311,19 +324,17 @@ export default function Navbar({ services }: NavbarProps) {
                     </Link>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSheetOpen(false)
-                        openQuikwitChatWidget()
-                      }}
+                    {/* Own review system hidden for now — home page shows Google reviews.
+                    <Link
+                      href="/reviews"
+                      onClick={() => setSheetOpen(false)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold rounded-full border border-accent-foreground/40 px-3 py-1.5 text-accent-foreground/80 hover:text-accent-foreground w-fit"
                     >
-                      <MessageCircle className="size-4" />
-                      Dr Psy
-                    </button>
-
-                    <button
+                      <Star className="size-4" />
+                      Reviews
+                    </Link>
+                    */}
+                    {/* <button
                       type="button"
                       onClick={() => {
                         setSheetOpen(false)
@@ -337,7 +348,7 @@ export default function Navbar({ services }: NavbarProps) {
                     >
                       <Download className="size-4" />
                       Get the App
-                    </button>
+                    </button> */}
                   </div>
                   <div className="text-lg pt-4">
                     <Button
@@ -371,68 +382,64 @@ export default function Navbar({ services }: NavbarProps) {
           </DialogDescription>
 
           {/* Header */}
-          <div className="relative overflow-hidden bg-primary px-6 pt-6 pb-8 text-primary-foreground">
-            <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-primary-foreground/10" />
-            <div className="pointer-events-none absolute -bottom-16 -left-12 size-40 rounded-full bg-primary-foreground/5" />
+          <div className="relative overflow-hidden bg-primary px-5 pt-4 pb-5 text-primary-foreground">
+            <div className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-primary-foreground/10" />
 
             <DialogClose
               onClick={handleAppDownloadModalClose}
-              className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full bg-primary-foreground/10 text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground"
+              className="absolute top-3 right-3 flex size-7 items-center justify-center rounded-full bg-primary-foreground/10 text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground"
             >
               <X className="size-4" />
               <span className="sr-only">Close</span>
             </DialogClose>
 
-            <div className="relative flex items-center gap-4">
-              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary-foreground shadow-lg">
-                <Logo className="size-8 text-primary" />
+            <div className="relative flex items-center gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground shadow-lg overflow-hidden">
+                <Logo className="size-11" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary-foreground/70">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/70">
                   Positive Mind Care
                 </p>
-                <h2 className="text-xl font-bold leading-tight">Download the App</h2>
+                <h2 className="text-lg font-bold leading-tight">Download the App</h2>
               </div>
             </div>
           </div>
 
           {/* Body */}
-          <div className="space-y-5 bg-background p-6">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Everything you need for your care journey, right in your pocket.
-            </p>
-
-            <ul className="space-y-3">
+          <div className="space-y-3 bg-background p-5">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
               {APP_DOWNLOAD_FEATURES.map((feature) => (
-                <li key={feature} className="flex items-center gap-3 text-sm text-foreground">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                    <CheckCircle2 className="size-3.5" />
-                  </span>
+                <li key={feature} className="flex items-center gap-1.5 text-xs text-foreground">
+                  <CheckCircle2 className="size-3.5 shrink-0 text-accent-foreground" />
                   {feature}
                 </li>
               ))}
             </ul>
 
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-accent/40 p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(APP_DOWNLOAD_URL)}`}
+                alt="Scan to open the Positive Mind Care app on the Play Store"
+                width={92}
+                height={92}
+                className="shrink-0 rounded-lg bg-white p-1.5"
+              />
+              <p className="text-xs leading-snug text-muted-foreground">Scan with your phone&apos;s camera to open the Play Store</p>
+            </div>
+
             <a
               href={APP_DOWNLOAD_URL}
-              download
-              onClick={handleAppDownloadClick}
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:opacity-90 hover:shadow-lg active:scale-[0.99]"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:opacity-90 hover:shadow-lg active:scale-[0.99]"
             >
-              {isAppDownloading ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Downloading...
-                </>
-              ) : (
-                <>
-                  <Download className="size-4 transition-transform group-hover:-translate-y-0.5" />
-                  Download APK
-                </>
-              )}
+              <Download className="size-4 transition-transform group-hover:-translate-y-0.5" />
+              Get it on Google Play
             </a>
 
-            <p className="text-center text-xs text-muted-foreground">Available for Android · APK file</p>
+            <p className="text-center text-xs text-muted-foreground">Available for Android</p>
           </div>
         </DialogContent>
       </Dialog>
@@ -470,16 +477,16 @@ function ServicesMenu({ services, isActive }: { services: Service[]; isActive: b
       <Link
         href={'/services'}
         className={cn(
-          'transition-colors rounded-md px-2 py-1',
+          'transition-colors rounded-md px-1 py-1',
           isActive || isHovered
             ? 'text-primary-foreground'
             : 'text-primary-foreground/50 hover:text-primary-foreground',
         )}
       >
-        <button className="flex w-full justify-between text-left items-center text-sm font-semibold space-x-2 cursor-pointer">
+        <button className="flex w-full justify-between text-left items-center text-sm font-semibold space-x-1 cursor-pointer">
           <span>Services</span>
           <ChevronDown
-            className={cn('size-4 flex-shrink-0 transition-transform duration-200', isHovered ? 'rotate-180' : null)}
+            className={cn('size-3.5 flex-shrink-0 transition-transform duration-200', isHovered ? 'rotate-180' : null)}
           />
         </button>
       </Link>
@@ -547,7 +554,7 @@ function AwarenessMenu({ isActive }: { isActive: boolean }) {
         <Link
           href={'/webinars'}
           className={cn(
-            'transition-colors rounded-md px-2 py-1',
+            'transition-colors rounded-md px-1 py-1',
             isActive || isHovered
               ? 'text-primary-foreground'
               : 'text-primary-foreground/50 hover:text-primary-foreground',
@@ -556,10 +563,10 @@ function AwarenessMenu({ isActive }: { isActive: boolean }) {
             setIsHovered(true)
           }}
         >
-          <button className="flex w-full justify-between text-left items-center text-sm font-semibold space-x-2 cursor-pointer">
+          <button className="flex w-full justify-between text-left items-center text-sm font-semibold space-x-1 cursor-pointer">
             <span>Awareness</span>
             <ChevronDown
-              className={cn('size-4 flex-shrink-0 transition-transform duration-200', isHovered ? 'rotate-180' : null)}
+              className={cn('size-3.5 flex-shrink-0 transition-transform duration-200', isHovered ? 'rotate-180' : null)}
             />
           </button>
         </Link>

@@ -1,0 +1,40 @@
+/*
+ * Dubai theme. Scoped with :has() so the navbar and footer change together with the
+ * page, and the India pages are untouched. The --color-* names are what Tailwind reads.
+ */
+body:has(.dubai-theme) {
+  --color-primary: #0f3d2e;
+  --color-accent: #fbf5e9;
+  --color-accent-foreground: #0f3d2e;
+  --color-card: #1f5a45;
+  --color-card-foreground: #fbf5e9;
+  --color-card-accent: #f3e7cf;
+  --color-background: #fbf5e9;
+  --color-border: #e4d3ad;
+  --primary: #0f3d2e;
+  --accent: #fbf5e9;
+}
+
+body:has(.dubai-theme) header {
+  border-bottom: 2px solid #d4a853;
+}
+
+.dubai-hero {
+  background: linear-gradient(180deg, #06251b 0%, #0f3d2e 45%, #4f5a3c 80%, #d99a55 100%);
+}
+
+.dubai-gold-text {
+  background: linear-gradient(90deg, #f7e3a8, #d4a853, #f7e3a8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thin gold band with a repeating eight-point-star feel between blocks */
+.dubai-divider {
+  height: 14px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 6px, #0f3d2e 6px 7px),
+    repeating-linear-gradient(-45deg, transparent 0 6px, #0f3d2e 6px 7px),
+    #d4a853;
+}

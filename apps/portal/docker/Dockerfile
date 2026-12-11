@@ -64,4 +64,8 @@ EXPOSE 80
 HEALTHCHECK --interval=5s --timeout=5s --retries=3 \
   CMD curl -f http://127.0.0.1/health || exit 1
 
-CMD [ "static-web-server", "--health", "--port", "80", "--page-fallback", "/app/dist/portal/index.html", "--page404", "portal/index.html", "--root", "dist", "--log-level", "info"]
+# Default cache-control-headers caches index.html for a day, so after every
+# deploy, anyone with an already-cached page keeps requesting the previous
+# build's hashed JS filenames, which 404 ("Something went wrong!"). Disabling
+# it lets browsers fall back to normal heuristic caching instead.
+CMD [ "static-web-server", "--health", "--port", "80", "--page-fallback", "/app/dist/portal/index.html", "--page404", "portal/index.html", "--root", "dist", "--log-level", "info", "--cache-control-headers", "false"]

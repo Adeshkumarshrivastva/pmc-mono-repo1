@@ -112,6 +112,23 @@ services:
     networks:
       - pmc-network
 
+  # HRMS module (apps/hrms) — Next.js built with basePath '/hrms-app', so nginx
+  # proxies that prefix through unchanged. Env file: deployment/hostinger-vps/hrms.env.example.
+  hrms:
+    build:
+      context: .
+      dockerfile: apps/hrms/docker/Dockerfile
+    container_name: pmc-hrms
+    env_file:
+      - hrms.env
+    depends_on:
+      - mongodb
+    ports:
+      - "127.0.0.1:3005:3000"
+    restart: unless-stopped
+    networks:
+      - pmc-network
+
 networks:
   pmc-network:
     driver: bridge

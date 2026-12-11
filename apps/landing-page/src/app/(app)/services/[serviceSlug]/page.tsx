@@ -1,13 +1,36 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+import { SITE_NAME, SITE_URL } from '@/lib/seo/site'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Button } from '@/components/ui/button'
 import SquareArrowRightIcon from '@/components/ui/icons'
 import { getService, getServices } from '@/payload/actions'
 import { getURLFromMedia } from '@/payload/utils'
 import Image from 'next/image'
+import { fitDescription, fitTitle } from '@/lib/seo/meta'
 
 type MainServicePageProps = {
   params: Promise<{ serviceSlug: string }>
+}
+
+export async function generateMetadata({ params }: MainServicePageProps): Promise<Metadata> {
+  const { serviceSlug } = await params
+  const service = await getService({ serviceSlug }).catch(() => null)
+  if (!service) return {}
+  const title = fitTitle(`${service.name} in Gurugram | ${SITE_NAME}`, `${service.name} in Gurugram | PMC`, `${service.name} in Gurugram`, `${service.name} | ${SITE_NAME}`)
+  const description = fitDescription(
+    `${service.name} in Gurugram at ${SITE_NAME}, Sector 51. Expert psychiatrists, therapists and Deep TMS for Delhi NCR. Book online or in person.`,
+    `${service.name} at ${SITE_NAME}, Sector 51 Gurugram. Expert psychiatrists and therapists for Delhi NCR. Book online or in person.`,
+    `${service.name} in Gurugram: expert psychiatrists and therapists at ${SITE_NAME}. Call +91 89205 30832 to book an online or in-person visit.`,
+  )
+  const url = `${SITE_URL}/services/${serviceSlug}`
+  return {
+    title: { absolute: title },
+    description,
+    keywords: [`${service.name} in Gurugram`, `${service.name} treatment`, `${service.name} in Delhi NCR`, `${service.name} online`, `best ${service.name} doctor Gurugram`],
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: 'website', siteName: SITE_NAME },
+  }
 }
 
 export default async function MainServicePage({ params }: MainServicePageProps) {
@@ -25,9 +48,9 @@ export default async function MainServicePage({ params }: MainServicePageProps) 
           <div className="max-w-7xl mx-auto mb-8 sm:mb-12 lg:mb-16 space-y-20">
             <div className="grid gap-6 md:gap-8 lg:gap-12">
               <div className="space-y-4 mx-auto">
-                <h2 className="text-primary text-2xl font-semibold leading-tight sm:text-3xl md:text-5xl">
+                <h1 className="page-title text-primary">
                   {service?.name}
-                </h2>
+                </h1>
                 {service?.description ? (
                   <article className="prose prose-sm sm:prose-base lg:prose-lg">
                     <RichText data={service?.description} />

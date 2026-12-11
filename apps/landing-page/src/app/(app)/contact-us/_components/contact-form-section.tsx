@@ -48,7 +48,7 @@ export default function ContactFormSection({ data, services }: ContactFormSectio
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-24">
             <div className="space-y-6">
-              <h2 className="text-3xl font-semibold text-primary sm:text-4xl lg:text-5xl">{data?.title}</h2>
+              <h1 className="page-title text-primary">{data?.title}</h1>
               <div className="lg:text-lg">{data?.subtitle}</div>
               {data?.description ? <RichText data={data.description} className="mt-24" /> : null}
             </div>

@@ -1,13 +1,17 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const OutingPage: GlobalConfig = {
   slug: 'outing-page',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Outing Page',
   admin: {
     group: 'Pages',
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {

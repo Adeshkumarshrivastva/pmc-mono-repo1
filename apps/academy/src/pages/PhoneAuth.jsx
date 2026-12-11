@@ -6,7 +6,7 @@ import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Alert from '@mui/material/Alert';
-import pmcLogo from '../assets/logo.svg';
+import pmcLogo from '../assets/pmclogo.svg';
 import { apiSendOtp, apiVerifyOtp } from '../api/endpoints';
 
 const lightFieldSx = {
@@ -125,7 +125,7 @@ export default function PhoneAuth({ variant = 'user', onLogin }) {
     <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#DAD7B9', p: 2 }}>
       <Paper elevation={0} sx={{ width: '100%', maxWidth: 440, borderRadius: 4, p: { xs: 3, sm: 4.5 }, border: '1px solid #E8ECEA', background: '#FFFFFF', boxShadow: '0 20px 60px rgba(56,82,70,0.12)' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3.5 }}>
-          <Box component="img" src={pmcLogo} alt="PMC Global Academy" sx={{ width: 52, height: 52, borderRadius: '50%', mb: 1.5 }} />
+          <Box component="img" src={pmcLogo} alt="PMC Global Academy" sx={{ height: 72, width: 'auto', mb: 1.5 }} />
           <Typography sx={{ fontWeight: 800, fontSize: 15, color: '#1a2e25' }}>
             {isAdmin ? 'PMC Global Academy — Admin' : 'PMC Global Academy'}
           </Typography>

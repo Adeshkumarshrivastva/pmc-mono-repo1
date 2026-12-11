@@ -13,9 +13,9 @@ export default function ServicesSection({ data }: ServicesSectionProps) {
       <div className="px-4 py-8 sm:px-6 md:px-8 md:py-10 lg:px-12 lg:py-14 xl:px-16 xl:py-18">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col items-center justify-center">
-            <h1 className="text-2xl md:text-3xl xl:text-4xl font-semibold text-primary-foreground text-center">
+            <h2 className="section-title text-primary-foreground text-center">
               {data?.title}
-            </h1>
+            </h2>
             <p className="sm:text-lg lg:text-xl font-medium text-primary-foreground text-center mt-4">
               {data?.subtitle}
             </p>
@@ -30,7 +30,7 @@ export default function ServicesSection({ data }: ServicesSectionProps) {
                       <div className="flex justify-between">
                         <Image
                           src={getURLFromMedia(card.icon)}
-                          alt=""
+                          alt={card.heading ?? "Icon"}
                           width={40}
                           height={40}
                           className="object-contain text-primary"

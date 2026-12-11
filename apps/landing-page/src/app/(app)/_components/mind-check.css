@@ -36,7 +36,7 @@
   .progress-label { font-size: 15.6px; color: var(--ink-soft); margin-top: 8px; }
 
   .eyebrow { font-size: 16.9px; color: var(--sage-4); margin-bottom: 14px; }
-  h1.title {
+  .title {
     font-family: var(--font-fraunces), serif; font-weight: 500;
     font-size: clamp(28px, 7vw, 36px); line-height: 1.1;
     color: var(--sage-4); margin-bottom: 14px;
@@ -82,6 +82,11 @@
   .score-teaser .blur-score { font-family: var(--font-fraunces), serif; font-size: 52px; color: var(--sage-4); filter: blur(7px); user-select: none; margin-bottom: 4px; }
   .score-teaser .teaser-label { font-size: 16.3px; color: var(--ink-soft); }
 
+  .urgency-banner { display: flex; align-items: center; gap: 8px; background: linear-gradient(90deg, #FFF4E5, #FFEAD1); border: 1px solid #F3C98B; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; animation: urgency-pulse 1.8s ease-in-out infinite; }
+  .urgency-icon { font-size: 18px; flex-shrink: 0; }
+  .urgency-text { font-size: 14.5px; color: #7A4A1A; line-height: 1.35; }
+  .urgency-text strong { color: #B4530A; }
+  @keyframes urgency-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(180, 83, 10, 0.18); } 50% { box-shadow: 0 0 0 5px rgba(180, 83, 10, 0); } }
   .pkg-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
   .pkg { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-width: 1px; }
   .pkg.recommended { border-color: var(--sage-3); border-width: 2px; }
@@ -92,6 +97,10 @@
   .pkg.elite .pkg-flag { background: var(--gold-soft); color: #7A5A2E; border: 1px solid var(--gold); }
   .pkg-desc { font-size: 16.3px; color: var(--ink-soft); max-width: 220px; }
   .pkg-price-col { text-align: right; }
+  .pkg-original-price-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-bottom: 2px; }
+  .pkg-original-price { font-size: 14.3px; color: var(--ink-soft); text-decoration: line-through; }
+  .pkg-discount-badge { font-size: 11.5px; font-weight: 700; background: var(--sage-4); color: #fff; padding: 1px 6px; border-radius: 20px; white-space: nowrap; }
+  .pkg.elite .pkg-discount-badge { background: var(--gold); }
   .pkg-price { font-family: var(--font-fraunces), serif; font-size: 24.7px; color: var(--sage-4); }
   .pkg.elite .pkg-price { color: var(--gold); }
   .pkg-period { font-size: 14.3px; color: var(--ink-soft); }

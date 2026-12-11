@@ -1,15 +1,18 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Leads: CollectionConfig = {
   slug: 'leads',
   admin: {
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'email', 'phone', 'status', 'leadLevel', 'source'],
+    hidden: hiddenFromNonAdmin,
   },
   access: {
     read: () => true,
     create: () => true,
     update: () => true,
+    delete: adminAccess,
   },
   fields: [
     {

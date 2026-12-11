@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { getURLFromMedia } from '@/payload/utils'
-import Image from 'next/image'
+import { getURLFromMedia, getWebinarImage } from '@/payload/utils'
 import { getWebinar } from '@/payload/actions'
 
 interface WebinarPageProps {
@@ -16,6 +15,8 @@ export default async function WebinarPage({ params }: WebinarPageProps) {
     return notFound()
   }
 
+  const image = getWebinarImage(webinar)
+
   return (
     <main className="w-full bg-accent">
       <div className="max-w-7xl mx-auto py-12 px-4">
@@ -26,6 +27,16 @@ export default async function WebinarPage({ params }: WebinarPageProps) {
               title={webinar.title}
               allowFullScreen
               className="w-full rounded-2xl aspect-video"
+            />
+          </div>
+        ) : image ? (
+          // Shown whole (not cropped) — webinar images are usually posters with text on them
+          <div className="mb-8 flex justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={getURLFromMedia(image)}
+              alt={webinar.title}
+              className="max-h-[75vh] w-auto max-w-full rounded-2xl shadow-lg"
             />
           </div>
         ) : null}
@@ -44,26 +55,17 @@ export default async function WebinarPage({ params }: WebinarPageProps) {
           </article>
         )}
 
-        {webinar.speaker && (
+        {/* speaker.image is the webinar's own image (shown above), not a speaker headshot */}
+        {(webinar.speaker?.name || webinar.speaker?.profession) && (
           <section aria-labelledby="speaker-title" className="space-y-3">
             <h2 id="speaker-title" className="text-xl font-semibold">
               About the speaker
             </h2>
-            <div className="flex items-start gap-4 relative">
-              {webinar.speaker.image ? (
-                <Image
-                  src={getURLFromMedia(webinar.speaker.image)}
-                  alt={webinar.speaker.name ?? 'Webinar Speaker'}
-                  fill
-                  className="rounded-full object-cover size-20"
-                />
-              ) : null}
-              <div>
-                <p className="font-medium text-lg">{webinar.speaker.name}</p>
-                {webinar.speaker.profession && (
-                  <p className="text-sm text-muted-foreground">{webinar.speaker.profession}</p>
-                )}
-              </div>
+            <div>
+              <p className="font-medium text-lg">{webinar.speaker.name}</p>
+              {webinar.speaker.profession && (
+                <p className="text-sm text-muted-foreground">{webinar.speaker.profession}</p>
+              )}
             </div>
           </section>
         )}

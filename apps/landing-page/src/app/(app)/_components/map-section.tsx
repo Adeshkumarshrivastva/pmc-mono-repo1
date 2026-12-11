@@ -13,14 +13,14 @@ type MapSectionProps = {
 export default function MapSection({ data }: MapSectionProps) {
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-12 sm:px-6 sm:py-16 md:px-8 md:py-20 lg:px-12 lg:py-20 relative overflow-hidden">
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 relative overflow-hidden section-y">
         <div className="relative mx-auto max-w-7xl z-10">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-8 items-center">
             <div className="flex">
               <div className="space-y-6">
-                <div className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-semibold text-primary leading-tight">
+                <h2 className="section-title text-primary">
                   {data?.title}
-                </div>
+                </h2>
 
                 {data?.description ? (
                   <div className="text-base sm:text-lg text-primary leading-relaxed">

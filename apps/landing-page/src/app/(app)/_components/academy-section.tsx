@@ -19,7 +19,7 @@ export default function AcademySection({ data }: AcademySectionProps) {
                 {data.leftImage && (
                   <Image
                     src={getURLFromMedia(data.leftImage)}
-                    alt=""
+                    alt={data.title ?? "Academy"}
                     width={600}
                     height={400}
                     className="w-full h-full object-cover"
@@ -30,7 +30,7 @@ export default function AcademySection({ data }: AcademySectionProps) {
             <div className="flex flex-col gap-6">
               <div>
                 {data.subTitle && <p className="text-sm uppercase tracking-widest text-black-200">{data.subTitle}</p>}
-                {data.title && <h1 className="text-4xl font-sm mt-4 leading-tight">{data.title}</h1>}
+                {data.title && <h2 className="section-title mt-4">{data.title}</h2>}
                 {data.description && <p className="text-gray-200 mt-6 max-w-xl">{data.description}</p>}
                 <div className="grid grid-cols-2 gap-6 mt-8 text-sm">
                   {data.featuresCards?.map((feature, i) => (

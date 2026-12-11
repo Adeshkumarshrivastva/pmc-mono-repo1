@@ -12,7 +12,7 @@ export default function WhyChooseSection({ data }: WhyChooseSectionProps) {
     <section className="w-full bg-accent">
       <div className="px-4 py-8 sm:px-6 sm:py-10 md:px-8 md:py-12 lg:px-12 lg:py-16 xl:px-16 xl:py-20">
         <div className="max-w-7xl mx-auto mb-8 sm:mb-12 space-y-3">
-          <h2 className="text-2xl font-semibold leading-tight text-primary sm:text-3xl md:text-4xl">{data?.title}</h2>
+          <h2 className="section-title text-primary">{data?.title}</h2>
 
           <div className="flex w-full flex-col gap-4 sm:flex-row sm:justify-between">
             {data?.subtitle ? <div className="text-primary text-lg font-semibold max-w-lg">{data.subtitle}</div> : null}
@@ -37,7 +37,7 @@ export default function WhyChooseSection({ data }: WhyChooseSectionProps) {
                   )}
                 >
                   <div>
-                    <h3 className="z-10 text-3xl font-semibold mb-4">{feature.title}</h3>
+                    <h3 className="card-title z-10 mb-4">{feature.title}</h3>
                     <p className="text-base max-w-xs">{feature.description}</p>
                   </div>
                   <div>

@@ -16,12 +16,12 @@ export default function OneSignalComponent() {
 
   async function runOneSignal() {
     try {
+      // Keeps the SDK ready for anything already subscribed, but never shows the browser's
+      // native "Allow notifications" permission prompt — no promptPush() call here.
       await OneSignal.init({
         appId: 'c0256c27-396c-46a8-924b-701aee826b9a',
         safari_web_id: 'web.onesignal.auto.2bd24c9c-6b5e-41da-a209-1033c3319dfc',
       })
-
-      await OneSignal.Slidedown.promptPush()
 
       console.log('OneSignal initialized successfully')
     } catch (error) {

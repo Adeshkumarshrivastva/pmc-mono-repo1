@@ -1,15 +1,18 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const FranchiseRequest: CollectionConfig = {
   slug: 'franchiseRequest',
   admin: {
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'email', 'phone'],
+    hidden: hiddenFromNonAdmin,
   },
   access: {
     read: () => true,
     create: () => true,
     update: () => true,
+    delete: adminAccess,
   },
   fields: [
     {

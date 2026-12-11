@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PACKAGES, formatINR, recommendedPackageId, type CatalogPackage } from "@/lib/mind-check/catalog";
+import { PACKAGES, recommendedPackageId, type CatalogPackage } from "@/lib/mind-check/catalog";
+import { useCountry } from "@/lib/country";
+import { usePrice } from "@/lib/price";
+import { DUBAI_PACKAGES, formatAed } from "@/lib/dubai-rates";
 import { QUESTIONS, computeOverallPercent, getBand, scoreAnswers, levelLabels } from "@/lib/mind-check/assessment";
 import { GENDER_OPTIONS } from "@/lib/mind-check/customer";
 import { site, whatsappLink } from "@/lib/mind-check/site";
@@ -40,6 +43,8 @@ type MindCheckQuizProps = {
 
 export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
   const [screen, setScreen] = useState<ScreenId>(mode === "quiz" ? "quiz" : "intro");
+  const formatPrice = usePrice();
+  const country = useCountry();
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<number[]>(() => new Array(QUESTIONS.length).fill(0));
   const [selectedPackage, setSelectedPackage] = useState<CatalogPackage | null>(null);
@@ -52,7 +57,20 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
   const overallPercent = useMemo(() => computeOverallPercent(answers), [answers]);
   const band = useMemo(() => getBand(overallPercent), [overallPercent]);
   const dimensions = useMemo(() => scoreAnswers(answers).dimensions, [answers]);
-  const recommendedId = useMemo(() => recommendedPackageId(overallPercent), [overallPercent]);
+  // Dubai sells only the packages that have an AED rate, under their Dubai names.
+  const packages =
+    country === "dubai"
+      ? PACKAGES.flatMap((pkg) => {
+          const dubai = DUBAI_PACKAGES[pkg.id];
+          return dubai ? [{ ...pkg, name: dubai.name }] : [];
+        })
+      : PACKAGES;
+  const scoredId = useMemo(() => recommendedPackageId(overallPercent), [overallPercent]);
+  const recommendedId = packages.some((pkg) => pkg.id === scoredId) ? scoredId : "advanced";
+  const priceLabel = (pkg: CatalogPackage) => {
+    const dubai = country === "dubai" ? DUBAI_PACKAGES[pkg.id] : undefined;
+    return dubai ? formatAed(dubai.aed) : formatPrice(pkg.price);
+  };
 
   const RING_RADIUS = 52;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -79,17 +97,6 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
     if (current > 0) setCurrent((value) => value - 1);
   }
 
-  function skipToResult() {
-    setUnlocked(false);
-    setSelectedPackage(null);
-    setCtaLabel({
-      title: "Want a clear plan to improve this?",
-      sub: "Most people at your score start with the Essential or Growth package.",
-      button: "See Recommended Package",
-    });
-    setScreen("result");
-  }
-
   function pickPackage(pkg: CatalogPackage) {
     setSelectedPackage(pkg);
     setCheckoutError(null);
@@ -113,6 +120,7 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           packageId: selectedPackage.id,
+          country,
           customer: {
             name: checkout.name,
             phone: checkout.phone,
@@ -129,11 +137,19 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
       const order = await createRes.json();
 
       if (order.simulated) {
-        await fetch("/api/checkout/verify", {
+        const verifyRes = await fetch("/api/checkout/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ localOrderId: order.localOrderId, simulated: true }),
         });
+        const verifyBody = await verifyRes.json().catch(() => null);
+        // The server rejects simulated payments outside local dev (no keys configured, not
+        // production) — never unlock paid content just because the client asked to skip.
+        if (!verifyRes.ok || !verifyBody?.ok) {
+          setCheckoutError("Could not verify payment. Please try again.");
+          setSubmitting(false);
+          return;
+        }
         finishPayment(selectedPackage);
         return;
       }
@@ -148,18 +164,26 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
       const razorpay = new window.Razorpay({
         key: order.keyId,
         amount: order.amount,
-        currency: "INR",
+        currency: order.currency,
         name: "Positive Mind Care",
         description: `${selectedPackage.name} package`,
         order_id: order.orderId,
         prefill: { name: checkout.name, email: checkout.email, contact: checkout.phone },
         theme: { color: "#3E4F3A" },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
-          await fetch("/api/checkout/verify", {
+          const verifyRes = await fetch("/api/checkout/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ localOrderId: order.localOrderId, simulated: false, ...response }),
           });
+          const verifyBody = await verifyRes.json().catch(() => null);
+          // The server checks the Razorpay signature here — only unlock once it confirms
+          // the payment is genuine, never just because the checkout modal closed.
+          if (!verifyRes.ok || !verifyBody?.ok) {
+            setCheckoutError("Payment could not be verified. Please contact support before trying again.");
+            setSubmitting(false);
+            return;
+          }
           finishPayment(selectedPackage);
         },
         modal: {
@@ -187,7 +211,7 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
   function handleConfirmBook() {
     if (!selectedPackage) return;
     const firstName = checkout.name.split(" ")[0] || "there";
-    const message = `Namaste, I'm ${firstName}. I just completed my Mind Check (score ${overallPercent}/100) and paid for the ${selectedPackage.name} package. I'd like to book my first session.`;
+    const message = `Namaste, I'm ${firstName}. I just completed my Mental Wellness Assessment (score ${overallPercent}/100) and paid for the ${selectedPackage.name} package. I'd like to book my first session.`;
     window.open(whatsappLink(message, `91${site.phoneDigits}`), "_blank", "noopener,noreferrer");
   }
 
@@ -201,7 +225,7 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
         <div className="screen active intro-screen">
           <div className="intro-copy">
             <p className="eyebrow">Positive Mind Care</p>
-            <h1 className="title">Take the 2-minute Mind Check</h1>
+            <h2 className="title">Explore Our Best Package For you</h2>
             <p className="sub">
               20 quick questions. No right or wrong answers — just tap what feels true. At the end, get your personal Mental Wellness
               Score and what to do about it.
@@ -215,7 +239,7 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
               <li>Get a personalised score and next step</li>
             </ul>
             <Link href="/mind-check" className="btn">
-              Start My Mind Check
+              Start
             </Link>
             <div className="fine">Used by 40,000+ people so far</div>
           </div>
@@ -265,7 +289,7 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
         <div className="screen active">
           <div className="loading-wrap">
             <div className="spinner" />
-            <div className="loading-text">Calculating your Mind Score…</div>
+            <div className="loading-text">Calculating your Assessment Score…</div>
             <div className="loading-sub">Analysing your {QUESTIONS.length} responses</div>
           </div>
         </div>
@@ -275,7 +299,7 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
         <div className="screen active">
           <div className="pw-head">
             <span className="pw-badge">Your results are ready</span>
-            <div className="pw-title">Your Mind Score is calculated. Choose a plan to unlock your full report.</div>
+            <div className="pw-title">Your Assessment Score is calculated. Choose a plan to unlock your full report.</div>
             <p className="pw-sub">
               Every plan includes your personalised score, category, and a clear next step — picked by real counsellors, not a
               generic PDF.
@@ -287,8 +311,17 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
             <div className="teaser-label">Your score is hidden until you pick a plan</div>
           </div>
 
+          {country !== "dubai" && (
+            <div className="urgency-banner">
+              <span className="urgency-icon">⚡</span>
+              <span className="urgency-text">
+                <strong>Hurry — 50% OFF on all plans, today only!</strong> Prices go back up once this offer ends.
+              </span>
+            </div>
+          )}
+
           <div className="pkg-list">
-            {PACKAGES.map((pkg) => {
+            {packages.map((pkg) => {
               const isRecommended = pkg.id === recommendedId;
               const flagText = isRecommended ? "Recommended for you" : pkg.flag;
               const highlightClass = isRecommended ? "recommended" : pkg.highlight === "elite" ? "elite" : "";
@@ -302,7 +335,13 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
                   <div className="pkg-desc">{pkg.description}</div>
                 </div>
                 <div className="pkg-price-col">
-                  <div className="pkg-price">{formatINR(pkg.price)}</div>
+                  {country !== "dubai" && pkg.originalPrice ? (
+                    <div className="pkg-original-price-row">
+                      <span className="pkg-original-price">{formatPrice(pkg.originalPrice)}</span>
+                      <span className="pkg-discount-badge">50% OFF</span>
+                    </div>
+                  ) : null}
+                  <div className="pkg-price">{priceLabel(pkg)}</div>
                   <div className="pkg-period">{pkg.period}</div>
                 </div>
               </div>
@@ -315,12 +354,12 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
       {screen === "checkout" && selectedPackage && (
         <div className="screen active checkout-screen">
           <p className="eyebrow eyebrow-on-dark">Almost there</p>
-          <h1 className="title title-on-dark" style={{ fontSize: "26px" }}>
+          <h2 className="title title-on-dark" style={{ fontSize: "26px" }}>
             Confirm your details
-          </h1>
+          </h2>
           <div className="checkout-summary">
             <span>{selectedPackage.name} package</span>
-            <strong>{formatINR(selectedPackage.price)}</strong>
+            <strong>{priceLabel(selectedPackage)}</strong>
           </div>
           {checkoutError && <p className="field-error">{checkoutError}</p>}
           <form className="checkout-form" onSubmit={submitCheckout}>
@@ -361,13 +400,10 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
             </div>
             <label className="consent consent-on-dark">
               <input type="checkbox" checked={checkout.consent} onChange={(e) => setCheckout({ ...checkout, consent: e.target.checked })} />
-              I agree to be contacted about my Mind Check result and booking.
+              I agree to be contacted about my assessment result and booking.
             </label>
             <button className="btn btn-gold" type="submit" disabled={submitting}>
-              {submitting ? "Processing…" : `Pay ${formatINR(selectedPackage.price)} & Unlock`}
-            </button>
-            <button type="button" className="btn ghost ghost-on-dark" onClick={skipToResult} disabled={submitting}>
-              Skip payment and see your result
+              {submitting ? "Processing…" : `Pay ${priceLabel(selectedPackage)} & Unlock`}
             </button>
           </form>
         </div>
@@ -376,7 +412,7 @@ export function MindCheckQuiz({ mode = "intro" }: MindCheckQuizProps) {
       {screen === "result" && (
         <div className="screen active">
           <div className="res-head">
-            <span className={`res-tone-badge tone-${band.tone}`}>Your Mind Check Result</span>
+            <span className={`res-tone-badge tone-${band.tone}`}>Your Assessment Result</span>
             {unlocked && selectedPackage && <div className="res-eyebrow">{selectedPackage.name} Package selected</div>}
             <div className="res-band">{band.band}</div>
           </div>

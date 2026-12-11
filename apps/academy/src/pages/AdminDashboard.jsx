@@ -48,7 +48,6 @@ function StatCard({ icon, label, value, active, onClick }) {
     </Paper>
   );
 }
-
 // Admin-only: upload/replace course material, see buyers, and track basic stats.
 // Laid out as tabs — Upload / Materials / Buyers — so each section only
 // shows what's relevant instead of one long page of everything at once.

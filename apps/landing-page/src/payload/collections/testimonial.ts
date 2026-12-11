@@ -1,12 +1,17 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Testimonial: CollectionConfig = {
   slug: 'testimonial',
   access: {
     read: () => true,
+    create: adminAccess,
+    update: adminAccess,
+    delete: adminAccess,
   },
   admin: {
     useAsTitle: 'authorName',
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {
@@ -65,8 +70,8 @@ export const Testimonial: CollectionConfig = {
       label: 'Video URL',
       admin: {
         condition: (data) => data.type === 'video',
-        description: 'YouTub video link',
-        placeholder: 'https://www.youtube.com/embed/v=...',
+        description: 'YouTube video link (watch, youtu.be or embed link all work).',
+        placeholder: 'https://www.youtube.com/watch?v=...',
       },
     },
   ],

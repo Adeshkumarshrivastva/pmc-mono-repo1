@@ -19,7 +19,7 @@ export default function FAQSection({ data }: FAQSectionProps) {
   return (
     <section className="w-full bg-accent px-4 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-12 lg:py-18">
       <div className="w-full max-w-7xl mx-auto col-span-2">
-        <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-medium w-full mb-6 md:mb-10">{data?.title}</h2>
+        <h2 className="section-title text-primary w-full mb-6 md:mb-10">{data?.title}</h2>
         {data?.qna?.map((faq, idx) => (
           <div key={idx} className="border-b-2 border-muted-foreground/10">
             <button

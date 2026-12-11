@@ -8,7 +8,7 @@ export const Tasks: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    description: 'Assign tasks to ambassadors using their registered email address.',
+    description: 'Assign tasks to ambassadors using their registered email or phone number.',
   },
   fields: [
     {
@@ -30,6 +30,16 @@ export const Tasks: CollectionConfig = {
       required: true,
       admin: {
         description: "Enter the ambassador's registered email address.",
+      },
+    },
+    {
+      name: 'ambassadorPhone',
+      label: 'Ambassador Phone Number',
+      type: 'text',
+      // Ambassadors sign in to their dashboard by phone number, not email — matching on
+      // phone too (alongside email) is what actually makes the task show up for them.
+      admin: {
+        description: "Enter the ambassador's registered mobile number (the one they log in with).",
       },
     },
     {

@@ -1,7 +1,7 @@
-// Opens the Razorpay checkout for a server-raised order. Confirmation is
-// webhook-based on apps/server (not a client-submitted signature check), so
-// this only resolves once the user has completed the checkout modal — the
-// caller is responsible for polling access until the webhook lands.
+// Opens the Razorpay checkout for a server-raised order. Resolves with the
+// payment details (order id, payment id, signature) once the user completes
+// the checkout modal, so the caller can confirm the purchase right away via
+// apiConfirmPurchase() — or `{ paid: false }` if they dismiss it unpaid.
 
 const CHECKOUT_SCRIPT_URL = 'https://checkout.razorpay.com/v1/checkout.js';
 
@@ -27,8 +27,9 @@ export function loadRazorpayScript() {
   });
 }
 
-// Resolves true once the learner completes payment in the modal, false if
-// they dismiss it without paying.
+// Resolves with { paid: true, orderId, paymentId, signature } once the
+// learner completes payment in the modal, or { paid: false } if they dismiss
+// it without paying.
 export async function openRazorpayCheckout({ keyId, orderId, amount, description, prefill }) {
   const loaded = await loadRazorpayScript();
   const Razorpay = getRazorpayCtor();
@@ -46,8 +47,13 @@ export async function openRazorpayCheckout({ keyId, orderId, amount, description
       order_id: orderId,
       prefill,
       theme: { color: '#385246' },
-      handler: () => resolve(true),
-      modal: { ondismiss: () => resolve(false) },
+      handler: (response) => resolve({
+        paid: true,
+        orderId: response.razorpay_order_id,
+        paymentId: response.razorpay_payment_id,
+        signature: response.razorpay_signature,
+      }),
+      modal: { ondismiss: () => resolve({ paid: false }) },
     });
     checkout.open();
   });

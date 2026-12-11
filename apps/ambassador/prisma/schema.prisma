@@ -119,12 +119,21 @@ model Enrollment {
   approvedAt               DateTime?
   rejectedAt               DateTime?
   enrollmentQuery          EnrollmentQuery[]
+  // Assigned on enrollment, e.g. "PMC/AMB/26/01" (year/sequence within that year)
+  ambassadorCode           String?           @unique
 
   educationalDocument   File   @relation("EducationalDocumentRelation", fields: [educationalDocumentId], references: [id])
   educationalDocumentId String @db.ObjectId
 
   governmentDocument   File   @relation("GovernmentDocumentRelation", fields: [governmentDocumentId], references: [id])
   governmentDocumentId String @db.ObjectId
+}
+
+// Backs atomic sequence allocation (e.g. ambassador codes) via $inc on a single row per key.
+model Counter {
+  id  String @id @default(auto()) @map("_id") @db.ObjectId
+  key String @unique
+  seq Int    @default(0)
 }
 
 enum QueryStatus {

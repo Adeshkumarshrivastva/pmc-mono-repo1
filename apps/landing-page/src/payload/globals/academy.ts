@@ -1,11 +1,17 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const Academy: GlobalConfig = {
   slug: 'academy',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Academy',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   fields: [
     {
       name: 'heroSection',

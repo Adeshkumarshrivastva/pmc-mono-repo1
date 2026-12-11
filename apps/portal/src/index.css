@@ -113,3 +113,59 @@
     }
   }
 }
+
+/* Reception billing: printing a bill receipt or prescription prints only the
+   `.print-area` element (Save as PDF from the print dialog to download it). */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Inside the PMC mobile app (React Native WebView adds the `in-app` class): the app's green palette,
+   a soft background and phone-sized headings, so the dashboards feel like part of the app. */
+html.in-app {
+  --background: #f4faf6;
+  --primary: #2e7d57;
+  --accent: #e2f3e8;
+  --accent-foreground: #1f5e40;
+  --border: #dceae1;
+  --input: #dceae1;
+  --sidebar: #ffffff;
+  --muted: #eaf3ed;
+  -webkit-tap-highlight-color: transparent;
+}
+html.in-app body {
+  background: linear-gradient(180deg, #f4faf6 0%, #e4f2ed 55%, #d6eaf0 100%) fixed;
+  overflow-x: hidden;
+}
+html.in-app [data-slot='card'] {
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgb(31 94 64 / 0.08);
+}
+@media (max-width: 767px) {
+  html.in-app h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+}

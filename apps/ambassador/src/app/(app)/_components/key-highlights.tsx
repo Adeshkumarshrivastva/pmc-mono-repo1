@@ -59,7 +59,7 @@ function FeatureCard({
         <div className="relative z-10 mb-4 px-10 text-primary">
           <Image
             src={getURLFromMedia(cardIcon)}
-            alt=""
+            alt={cardTitle || 'Key highlight icon'}
             width={40}
             height={40}
             className="object-contain text-primary"

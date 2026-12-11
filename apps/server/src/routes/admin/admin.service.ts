@@ -56,6 +56,7 @@ export async function getAdminDashboard(c: C) {
       prisma.payment.aggregate({
         where: {
           status: 'COMPLETED',
+          amountCurrency: 'INR',
         },
         _sum: {
           amountPaid: true,

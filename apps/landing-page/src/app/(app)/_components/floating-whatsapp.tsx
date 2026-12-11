@@ -10,7 +10,7 @@ type FloatingWhatsappProps = {
 }
 
 export default function FloatingWhatsapp({
-  phone = '+918920775098',
+  phone = '+918920530832',
   message = 'Hi, I have a question!',
   className = '',
 }: FloatingWhatsappProps) {

@@ -62,6 +62,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
   } catch (error) {
     console.error("[checkout] razorpay order failed:", error);
+    // Never fall back to a simulated (unpaid) order in production — that would unlock
+    // paid content for free whenever Razorpay has a transient failure or misconfigured keys.
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json({ error: "Could not start payment. Please try again." }, { status: 502 });
+    }
     return NextResponse.json({ simulated: true, localOrderId: order.id, package: pkg });
   }
 }

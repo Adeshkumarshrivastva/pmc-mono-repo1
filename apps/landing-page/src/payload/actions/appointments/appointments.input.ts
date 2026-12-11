@@ -10,6 +10,7 @@ export const appointmentFormInput = z.object({
   dateTime: z.string().min(1),
   amount: z.string().refine((val) => !isNaN(Number(val))),
   message: z.string().optional(),
+  category: z.enum(['deep-tms', 'general']).optional(),
 })
 
 export type AppointmentFormInput = z.infer<typeof appointmentFormInput>

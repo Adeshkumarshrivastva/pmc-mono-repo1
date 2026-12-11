@@ -12,11 +12,11 @@ type TreatmentSectionProps = {
 export default function TreatmentSection({ data }: TreatmentSectionProps) {
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-8 sm:px-6 sm:py-12 md:px-8 md:py-16 lg:px-12 lg:py-20 xl:px-16 xl:py-24">
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 section-y">
         <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12 xl:gap-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-8 xl:gap-10">
             <div className="hidden lg:block">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
+              <div className="relative mx-auto max-w-sm">
                 {getURLFromMedia(data?.premaryImage ?? '') ? (
                   <Image
                     alt="Deep TMS treatment"
@@ -29,9 +29,9 @@ export default function TreatmentSection({ data }: TreatmentSectionProps) {
               </div>
             </div>
 
-            <div className="space-y-6 lg:space-y-8">
-              <div className="space-y-4 lg:space-y-6">
-                <h1 className="text-3xl font-semibold text-primary sm:text-4xl lg:text-5xl">{data?.title}</h1>
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <h2 className="section-title text-primary">{data?.title}</h2>
                 {data?.description ? (
                   <div className="lg:text-lg">
                     <RichText data={data.description} disableContainer={true} />
@@ -40,21 +40,27 @@ export default function TreatmentSection({ data }: TreatmentSectionProps) {
               </div>
 
               {data?.subTitle ? (
-                <h2 className="text-xl font-medium text-primary sm:text-2xl">{data.subTitle}</h2>
+                <h3 className="card-title text-primary">{data.subTitle}</h3>
               ) : null}
 
-              {data?.action ? (
-                <div className="pt-2">
+              <div className="pt-2 flex flex-col gap-3 sm:flex-row">
+                <Button
+                  variant="outline"
+                  className="w-full sm:w-auto border-primary text-primary bg-white hover:bg-primary hover:text-primary-foreground"
+                >
+                  Let&apos;s Check
+                </Button>
+                {data?.action ? (
                   <a href="/contact-us">
                     <Button icon={<ChatIcon />} className="w-full sm:w-auto">
                       {data.action}
                     </Button>
                   </a>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
 
-              <div className="pt-6">
-                <div className="w-full">
+              <div>
+                <div className="w-full max-w-sm">
                   <iframe
                     src={data?.videoUrl ?? ''}
                     title="About Deep TMS"

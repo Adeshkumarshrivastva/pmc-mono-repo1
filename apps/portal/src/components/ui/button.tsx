@@ -51,7 +51,16 @@ function Button({
     icon?: React.ReactElement<{ className?: string }>
     iconPosition?: 'left' | 'right'
   }) {
-  const Comp = asChild ? Slot : 'button'
+  // Slot accepts exactly one child, so with asChild the child is passed through untouched
+  if (asChild) {
+    return (
+      <Slot data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props}>
+        {children}
+      </Slot>
+    )
+  }
+
+  const Comp = 'button'
 
   return (
     <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props}>

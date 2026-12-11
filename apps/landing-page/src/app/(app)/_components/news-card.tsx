@@ -13,14 +13,18 @@ export type NewsCardItem = PrEntry & {
 }
 
 export function flattenNews(docs: News[]): NewsCardItem[] {
-  return docs.flatMap((doc) =>
-    (doc.prs ?? []).map((pr) => ({
-      ...pr,
-      id: pr.id ?? `${doc.id}-${pr.media}`,
-      title: doc.title,
-      publishedAt: doc.publishedAt,
-    })),
-  )
+  return docs
+    .flatMap((doc) =>
+      (doc.prs ?? []).map((pr) => ({
+        ...pr,
+        id: pr.id ?? `${doc.id}-${pr.media}`,
+        title: doc.title,
+        // Each PR card shows the day it ran on that outlet; older entries without
+        // a PR date fall back to the press release's own date.
+        publishedAt: pr.prDate || doc.publishedAt,
+      })),
+    )
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
 }
 
 export default function NewsCard({ item }: { item: NewsCardItem }) {
@@ -39,7 +43,7 @@ export default function NewsCard({ item }: { item: NewsCardItem }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-primary-foreground text-lg font-semibold leading-snug tracking-tight line-clamp-2">
+        <h3 className="card-title text-primary-foreground line-clamp-2">
           {item.title}
         </h3>
 
@@ -71,7 +75,8 @@ export default function NewsCard({ item }: { item: NewsCardItem }) {
     </>
   )
 
-  const className = 'group relative flex flex-col overflow-hidden rounded-2xl bg-card text-card-foreground'
+  const className =
+    'group relative flex flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl'
 
   if (item.link) {
     return (

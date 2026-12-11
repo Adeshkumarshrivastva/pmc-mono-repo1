@@ -13,28 +13,51 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as AppReceptionRouteImport } from './routes/_app/reception'
 import { Route as AppPatientRouteImport } from './routes/_app/patient'
 import { Route as AppExpertRouteImport } from './routes/_app/expert'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as PublicExpertsIndexRouteImport } from './routes/_public/experts/index'
 import { Route as PublicBookingsBookingIdRouteImport } from './routes/_public/bookings/$bookingId'
+import { Route as AppReceptionReportsRouteImport } from './routes/_app/reception/reports'
+import { Route as AppReceptionPriceListRouteImport } from './routes/_app/reception/price-list'
+import { Route as AppReceptionPrescriptionsRouteImport } from './routes/_app/reception/prescriptions'
+import { Route as AppReceptionNewBookingsRouteImport } from './routes/_app/reception/new-bookings'
+import { Route as AppReceptionDayLogRouteImport } from './routes/_app/reception/day-log'
+import { Route as AppReceptionDashboardRouteImport } from './routes/_app/reception/dashboard'
+import { Route as AppReceptionBillingSettingsRouteImport } from './routes/_app/reception/billing-settings'
+import { Route as AppReceptionAddPatientRouteImport } from './routes/_app/reception/add-patient'
 import { Route as AppPatientDashboardRouteImport } from './routes/_app/patient/dashboard'
 import { Route as AppExpertDashboardRouteImport } from './routes/_app/expert/dashboard'
 import { Route as AppAdminDashboardRouteImport } from './routes/_app/admin/dashboard'
 import { Route as PublicExpertsExpertSlugIndexRouteImport } from './routes/_public/experts/$expertSlug/index'
+import { Route as AppReceptionPatientsIndexRouteImport } from './routes/_app/reception/patients/index'
+import { Route as AppReceptionOldDataIndexRouteImport } from './routes/_app/reception/old-data/index'
+import { Route as AppReceptionBookingsIndexRouteImport } from './routes/_app/reception/bookings/index'
+import { Route as AppReceptionBillingIndexRouteImport } from './routes/_app/reception/billing/index'
 import { Route as AppPatientProfileIndexRouteImport } from './routes/_app/patient/profile/index'
 import { Route as AppPatientBookingsIndexRouteImport } from './routes/_app/patient/bookings/index'
 import { Route as AppExpertServicesIndexRouteImport } from './routes/_app/expert/services/index'
 import { Route as AppExpertProfileIndexRouteImport } from './routes/_app/expert/profile/index'
 import { Route as AppExpertBookingsIndexRouteImport } from './routes/_app/expert/bookings/index'
 import { Route as AppExpertAvailabilityIndexRouteImport } from './routes/_app/expert/availability/index'
+import { Route as AppAdminReviewsIndexRouteImport } from './routes/_app/admin/reviews/index'
 import { Route as AppAdminPaymentsIndexRouteImport } from './routes/_app/admin/payments/index'
 import { Route as AppAdminPatientsIndexRouteImport } from './routes/_app/admin/patients/index'
 import { Route as AppAdminExpertsIndexRouteImport } from './routes/_app/admin/experts/index'
+import { Route as AppAdminEventsGalleryIndexRouteImport } from './routes/_app/admin/events-gallery/index'
+import { Route as AppAdminCountryPricesIndexRouteImport } from './routes/_app/admin/country-prices/index'
 import { Route as AppAdminBookingsIndexRouteImport } from './routes/_app/admin/bookings/index'
 import { Route as PublicExpertsExpertSlugServiceSlugRouteImport } from './routes/_public/experts/$expertSlug/$serviceSlug'
+import { Route as AppReceptionPatientsPatientIdRouteImport } from './routes/_app/reception/patients/$patientId'
+import { Route as AppReceptionOldDataRecordsRouteImport } from './routes/_app/reception/old-data/records'
+import { Route as AppReceptionOldDataInsertRouteImport } from './routes/_app/reception/old-data/insert'
+import { Route as AppReceptionBookingsCategoryRouteImport } from './routes/_app/reception/bookings/$category'
+import { Route as AppReceptionBillingNewRouteImport } from './routes/_app/reception/billing/new'
+import { Route as AppReceptionBillingBillIdRouteImport } from './routes/_app/reception/billing/$billId'
 import { Route as AppExpertServicesServiceIdRouteImport } from './routes/_app/expert/services/$serviceId'
 import { Route as AppAdminExpertsAddRouteImport } from './routes/_app/admin/experts/add'
+import { Route as AppReceptionBookingSourceExternalIdRouteImport } from './routes/_app/reception/booking/$source/$externalId'
 import { Route as AppAdminExpertsExpertIdEditRouteImport } from './routes/_app/admin/experts/$expertId/edit'
 
 const AuthRoute = AuthRouteImport.update({
@@ -54,6 +77,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => AuthRoute,
+} as any)
+const AppReceptionRoute = AppReceptionRouteImport.update({
+  id: '/reception',
+  path: '/reception',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppPatientRoute = AppPatientRouteImport.update({
   id: '/patient',
@@ -80,6 +108,48 @@ const PublicBookingsBookingIdRoute = PublicBookingsBookingIdRouteImport.update({
   path: '/bookings/$bookingId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppReceptionReportsRoute = AppReceptionReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppReceptionRoute,
+} as any)
+const AppReceptionPriceListRoute = AppReceptionPriceListRouteImport.update({
+  id: '/price-list',
+  path: '/price-list',
+  getParentRoute: () => AppReceptionRoute,
+} as any)
+const AppReceptionPrescriptionsRoute =
+  AppReceptionPrescriptionsRouteImport.update({
+    id: '/prescriptions',
+    path: '/prescriptions',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionNewBookingsRoute = AppReceptionNewBookingsRouteImport.update({
+  id: '/new-bookings',
+  path: '/new-bookings',
+  getParentRoute: () => AppReceptionRoute,
+} as any)
+const AppReceptionDayLogRoute = AppReceptionDayLogRouteImport.update({
+  id: '/day-log',
+  path: '/day-log',
+  getParentRoute: () => AppReceptionRoute,
+} as any)
+const AppReceptionDashboardRoute = AppReceptionDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppReceptionRoute,
+} as any)
+const AppReceptionBillingSettingsRoute =
+  AppReceptionBillingSettingsRouteImport.update({
+    id: '/billing-settings',
+    path: '/billing-settings',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionAddPatientRoute = AppReceptionAddPatientRouteImport.update({
+  id: '/add-patient',
+  path: '/add-patient',
+  getParentRoute: () => AppReceptionRoute,
+} as any)
 const AppPatientDashboardRoute = AppPatientDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -100,6 +170,30 @@ const PublicExpertsExpertSlugIndexRoute =
     id: '/_public/experts/$expertSlug/',
     path: '/experts/$expertSlug/',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const AppReceptionPatientsIndexRoute =
+  AppReceptionPatientsIndexRouteImport.update({
+    id: '/patients/',
+    path: '/patients/',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionOldDataIndexRoute =
+  AppReceptionOldDataIndexRouteImport.update({
+    id: '/old-data/',
+    path: '/old-data/',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionBookingsIndexRoute =
+  AppReceptionBookingsIndexRouteImport.update({
+    id: '/bookings/',
+    path: '/bookings/',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionBillingIndexRoute =
+  AppReceptionBillingIndexRouteImport.update({
+    id: '/billing/',
+    path: '/billing/',
+    getParentRoute: () => AppReceptionRoute,
   } as any)
 const AppPatientProfileIndexRoute = AppPatientProfileIndexRouteImport.update({
   id: '/profile/',
@@ -132,6 +226,11 @@ const AppExpertAvailabilityIndexRoute =
     path: '/availability/',
     getParentRoute: () => AppExpertRoute,
   } as any)
+const AppAdminReviewsIndexRoute = AppAdminReviewsIndexRouteImport.update({
+  id: '/reviews/',
+  path: '/reviews/',
+  getParentRoute: () => AppAdminRoute,
+} as any)
 const AppAdminPaymentsIndexRoute = AppAdminPaymentsIndexRouteImport.update({
   id: '/payments/',
   path: '/payments/',
@@ -147,6 +246,18 @@ const AppAdminExpertsIndexRoute = AppAdminExpertsIndexRouteImport.update({
   path: '/experts/',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppAdminEventsGalleryIndexRoute =
+  AppAdminEventsGalleryIndexRouteImport.update({
+    id: '/events-gallery/',
+    path: '/events-gallery/',
+    getParentRoute: () => AppAdminRoute,
+  } as any)
+const AppAdminCountryPricesIndexRoute =
+  AppAdminCountryPricesIndexRouteImport.update({
+    id: '/country-prices/',
+    path: '/country-prices/',
+    getParentRoute: () => AppAdminRoute,
+  } as any)
 const AppAdminBookingsIndexRoute = AppAdminBookingsIndexRouteImport.update({
   id: '/bookings/',
   path: '/bookings/',
@@ -157,6 +268,41 @@ const PublicExpertsExpertSlugServiceSlugRoute =
     id: '/_public/experts/$expertSlug/$serviceSlug',
     path: '/experts/$expertSlug/$serviceSlug',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const AppReceptionPatientsPatientIdRoute =
+  AppReceptionPatientsPatientIdRouteImport.update({
+    id: '/patients/$patientId',
+    path: '/patients/$patientId',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionOldDataRecordsRoute =
+  AppReceptionOldDataRecordsRouteImport.update({
+    id: '/old-data/records',
+    path: '/old-data/records',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionOldDataInsertRoute =
+  AppReceptionOldDataInsertRouteImport.update({
+    id: '/old-data/insert',
+    path: '/old-data/insert',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionBookingsCategoryRoute =
+  AppReceptionBookingsCategoryRouteImport.update({
+    id: '/bookings/$category',
+    path: '/bookings/$category',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
+const AppReceptionBillingNewRoute = AppReceptionBillingNewRouteImport.update({
+  id: '/billing/new',
+  path: '/billing/new',
+  getParentRoute: () => AppReceptionRoute,
+} as any)
+const AppReceptionBillingBillIdRoute =
+  AppReceptionBillingBillIdRouteImport.update({
+    id: '/billing/$billId',
+    path: '/billing/$billId',
+    getParentRoute: () => AppReceptionRoute,
   } as any)
 const AppExpertServicesServiceIdRoute =
   AppExpertServicesServiceIdRouteImport.update({
@@ -169,6 +315,12 @@ const AppAdminExpertsAddRoute = AppAdminExpertsAddRouteImport.update({
   path: '/experts/add',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppReceptionBookingSourceExternalIdRoute =
+  AppReceptionBookingSourceExternalIdRouteImport.update({
+    id: '/booking/$source/$externalId',
+    path: '/booking/$source/$externalId',
+    getParentRoute: () => AppReceptionRoute,
+  } as any)
 const AppAdminExpertsExpertIdEditRoute =
   AppAdminExpertsExpertIdEditRouteImport.update({
     id: '/experts/$expertId/edit',
@@ -180,55 +332,101 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AppAdminRouteWithChildren
   '/expert': typeof AppExpertRouteWithChildren
   '/patient': typeof AppPatientRouteWithChildren
+  '/reception': typeof AppReceptionRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/': typeof AppIndexRoute
   '/admin/dashboard': typeof AppAdminDashboardRoute
   '/expert/dashboard': typeof AppExpertDashboardRoute
   '/patient/dashboard': typeof AppPatientDashboardRoute
+  '/reception/add-patient': typeof AppReceptionAddPatientRoute
+  '/reception/billing-settings': typeof AppReceptionBillingSettingsRoute
+  '/reception/dashboard': typeof AppReceptionDashboardRoute
+  '/reception/day-log': typeof AppReceptionDayLogRoute
+  '/reception/new-bookings': typeof AppReceptionNewBookingsRoute
+  '/reception/prescriptions': typeof AppReceptionPrescriptionsRoute
+  '/reception/price-list': typeof AppReceptionPriceListRoute
+  '/reception/reports': typeof AppReceptionReportsRoute
   '/bookings/$bookingId': typeof PublicBookingsBookingIdRoute
   '/experts': typeof PublicExpertsIndexRoute
   '/admin/experts/add': typeof AppAdminExpertsAddRoute
   '/expert/services/$serviceId': typeof AppExpertServicesServiceIdRoute
+  '/reception/billing/$billId': typeof AppReceptionBillingBillIdRoute
+  '/reception/billing/new': typeof AppReceptionBillingNewRoute
+  '/reception/bookings/$category': typeof AppReceptionBookingsCategoryRoute
+  '/reception/old-data/insert': typeof AppReceptionOldDataInsertRoute
+  '/reception/old-data/records': typeof AppReceptionOldDataRecordsRoute
+  '/reception/patients/$patientId': typeof AppReceptionPatientsPatientIdRoute
   '/experts/$expertSlug/$serviceSlug': typeof PublicExpertsExpertSlugServiceSlugRoute
   '/admin/bookings': typeof AppAdminBookingsIndexRoute
+  '/admin/country-prices': typeof AppAdminCountryPricesIndexRoute
+  '/admin/events-gallery': typeof AppAdminEventsGalleryIndexRoute
   '/admin/experts': typeof AppAdminExpertsIndexRoute
   '/admin/patients': typeof AppAdminPatientsIndexRoute
   '/admin/payments': typeof AppAdminPaymentsIndexRoute
+  '/admin/reviews': typeof AppAdminReviewsIndexRoute
   '/expert/availability': typeof AppExpertAvailabilityIndexRoute
   '/expert/bookings': typeof AppExpertBookingsIndexRoute
   '/expert/profile': typeof AppExpertProfileIndexRoute
   '/expert/services': typeof AppExpertServicesIndexRoute
   '/patient/bookings': typeof AppPatientBookingsIndexRoute
   '/patient/profile': typeof AppPatientProfileIndexRoute
+  '/reception/billing': typeof AppReceptionBillingIndexRoute
+  '/reception/bookings': typeof AppReceptionBookingsIndexRoute
+  '/reception/old-data': typeof AppReceptionOldDataIndexRoute
+  '/reception/patients': typeof AppReceptionPatientsIndexRoute
   '/experts/$expertSlug': typeof PublicExpertsExpertSlugIndexRoute
   '/admin/experts/$expertId/edit': typeof AppAdminExpertsExpertIdEditRoute
+  '/reception/booking/$source/$externalId': typeof AppReceptionBookingSourceExternalIdRoute
 }
 export interface FileRoutesByTo {
   '/admin': typeof AppAdminRouteWithChildren
   '/expert': typeof AppExpertRouteWithChildren
   '/patient': typeof AppPatientRouteWithChildren
+  '/reception': typeof AppReceptionRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/': typeof AppIndexRoute
   '/admin/dashboard': typeof AppAdminDashboardRoute
   '/expert/dashboard': typeof AppExpertDashboardRoute
   '/patient/dashboard': typeof AppPatientDashboardRoute
+  '/reception/add-patient': typeof AppReceptionAddPatientRoute
+  '/reception/billing-settings': typeof AppReceptionBillingSettingsRoute
+  '/reception/dashboard': typeof AppReceptionDashboardRoute
+  '/reception/day-log': typeof AppReceptionDayLogRoute
+  '/reception/new-bookings': typeof AppReceptionNewBookingsRoute
+  '/reception/prescriptions': typeof AppReceptionPrescriptionsRoute
+  '/reception/price-list': typeof AppReceptionPriceListRoute
+  '/reception/reports': typeof AppReceptionReportsRoute
   '/bookings/$bookingId': typeof PublicBookingsBookingIdRoute
   '/experts': typeof PublicExpertsIndexRoute
   '/admin/experts/add': typeof AppAdminExpertsAddRoute
   '/expert/services/$serviceId': typeof AppExpertServicesServiceIdRoute
+  '/reception/billing/$billId': typeof AppReceptionBillingBillIdRoute
+  '/reception/billing/new': typeof AppReceptionBillingNewRoute
+  '/reception/bookings/$category': typeof AppReceptionBookingsCategoryRoute
+  '/reception/old-data/insert': typeof AppReceptionOldDataInsertRoute
+  '/reception/old-data/records': typeof AppReceptionOldDataRecordsRoute
+  '/reception/patients/$patientId': typeof AppReceptionPatientsPatientIdRoute
   '/experts/$expertSlug/$serviceSlug': typeof PublicExpertsExpertSlugServiceSlugRoute
   '/admin/bookings': typeof AppAdminBookingsIndexRoute
+  '/admin/country-prices': typeof AppAdminCountryPricesIndexRoute
+  '/admin/events-gallery': typeof AppAdminEventsGalleryIndexRoute
   '/admin/experts': typeof AppAdminExpertsIndexRoute
   '/admin/patients': typeof AppAdminPatientsIndexRoute
   '/admin/payments': typeof AppAdminPaymentsIndexRoute
+  '/admin/reviews': typeof AppAdminReviewsIndexRoute
   '/expert/availability': typeof AppExpertAvailabilityIndexRoute
   '/expert/bookings': typeof AppExpertBookingsIndexRoute
   '/expert/profile': typeof AppExpertProfileIndexRoute
   '/expert/services': typeof AppExpertServicesIndexRoute
   '/patient/bookings': typeof AppPatientBookingsIndexRoute
   '/patient/profile': typeof AppPatientProfileIndexRoute
+  '/reception/billing': typeof AppReceptionBillingIndexRoute
+  '/reception/bookings': typeof AppReceptionBookingsIndexRoute
+  '/reception/old-data': typeof AppReceptionOldDataIndexRoute
+  '/reception/patients': typeof AppReceptionPatientsIndexRoute
   '/experts/$expertSlug': typeof PublicExpertsExpertSlugIndexRoute
   '/admin/experts/$expertId/edit': typeof AppAdminExpertsExpertIdEditRoute
+  '/reception/booking/$source/$externalId': typeof AppReceptionBookingSourceExternalIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -237,28 +435,51 @@ export interface FileRoutesById {
   '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/expert': typeof AppExpertRouteWithChildren
   '/_app/patient': typeof AppPatientRouteWithChildren
+  '/_app/reception': typeof AppReceptionRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_app/': typeof AppIndexRoute
   '/_app/admin/dashboard': typeof AppAdminDashboardRoute
   '/_app/expert/dashboard': typeof AppExpertDashboardRoute
   '/_app/patient/dashboard': typeof AppPatientDashboardRoute
+  '/_app/reception/add-patient': typeof AppReceptionAddPatientRoute
+  '/_app/reception/billing-settings': typeof AppReceptionBillingSettingsRoute
+  '/_app/reception/dashboard': typeof AppReceptionDashboardRoute
+  '/_app/reception/day-log': typeof AppReceptionDayLogRoute
+  '/_app/reception/new-bookings': typeof AppReceptionNewBookingsRoute
+  '/_app/reception/prescriptions': typeof AppReceptionPrescriptionsRoute
+  '/_app/reception/price-list': typeof AppReceptionPriceListRoute
+  '/_app/reception/reports': typeof AppReceptionReportsRoute
   '/_public/bookings/$bookingId': typeof PublicBookingsBookingIdRoute
   '/_public/experts/': typeof PublicExpertsIndexRoute
   '/_app/admin/experts/add': typeof AppAdminExpertsAddRoute
   '/_app/expert/services/$serviceId': typeof AppExpertServicesServiceIdRoute
+  '/_app/reception/billing/$billId': typeof AppReceptionBillingBillIdRoute
+  '/_app/reception/billing/new': typeof AppReceptionBillingNewRoute
+  '/_app/reception/bookings/$category': typeof AppReceptionBookingsCategoryRoute
+  '/_app/reception/old-data/insert': typeof AppReceptionOldDataInsertRoute
+  '/_app/reception/old-data/records': typeof AppReceptionOldDataRecordsRoute
+  '/_app/reception/patients/$patientId': typeof AppReceptionPatientsPatientIdRoute
   '/_public/experts/$expertSlug/$serviceSlug': typeof PublicExpertsExpertSlugServiceSlugRoute
   '/_app/admin/bookings/': typeof AppAdminBookingsIndexRoute
+  '/_app/admin/country-prices/': typeof AppAdminCountryPricesIndexRoute
+  '/_app/admin/events-gallery/': typeof AppAdminEventsGalleryIndexRoute
   '/_app/admin/experts/': typeof AppAdminExpertsIndexRoute
   '/_app/admin/patients/': typeof AppAdminPatientsIndexRoute
   '/_app/admin/payments/': typeof AppAdminPaymentsIndexRoute
+  '/_app/admin/reviews/': typeof AppAdminReviewsIndexRoute
   '/_app/expert/availability/': typeof AppExpertAvailabilityIndexRoute
   '/_app/expert/bookings/': typeof AppExpertBookingsIndexRoute
   '/_app/expert/profile/': typeof AppExpertProfileIndexRoute
   '/_app/expert/services/': typeof AppExpertServicesIndexRoute
   '/_app/patient/bookings/': typeof AppPatientBookingsIndexRoute
   '/_app/patient/profile/': typeof AppPatientProfileIndexRoute
+  '/_app/reception/billing/': typeof AppReceptionBillingIndexRoute
+  '/_app/reception/bookings/': typeof AppReceptionBookingsIndexRoute
+  '/_app/reception/old-data/': typeof AppReceptionOldDataIndexRoute
+  '/_app/reception/patients/': typeof AppReceptionPatientsIndexRoute
   '/_public/experts/$expertSlug/': typeof PublicExpertsExpertSlugIndexRoute
   '/_app/admin/experts/$expertId/edit': typeof AppAdminExpertsExpertIdEditRoute
+  '/_app/reception/booking/$source/$externalId': typeof AppReceptionBookingSourceExternalIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -266,55 +487,101 @@ export interface FileRouteTypes {
     | '/admin'
     | '/expert'
     | '/patient'
+    | '/reception'
     | '/login'
     | '/'
     | '/admin/dashboard'
     | '/expert/dashboard'
     | '/patient/dashboard'
+    | '/reception/add-patient'
+    | '/reception/billing-settings'
+    | '/reception/dashboard'
+    | '/reception/day-log'
+    | '/reception/new-bookings'
+    | '/reception/prescriptions'
+    | '/reception/price-list'
+    | '/reception/reports'
     | '/bookings/$bookingId'
     | '/experts'
     | '/admin/experts/add'
     | '/expert/services/$serviceId'
+    | '/reception/billing/$billId'
+    | '/reception/billing/new'
+    | '/reception/bookings/$category'
+    | '/reception/old-data/insert'
+    | '/reception/old-data/records'
+    | '/reception/patients/$patientId'
     | '/experts/$expertSlug/$serviceSlug'
     | '/admin/bookings'
+    | '/admin/country-prices'
+    | '/admin/events-gallery'
     | '/admin/experts'
     | '/admin/patients'
     | '/admin/payments'
+    | '/admin/reviews'
     | '/expert/availability'
     | '/expert/bookings'
     | '/expert/profile'
     | '/expert/services'
     | '/patient/bookings'
     | '/patient/profile'
+    | '/reception/billing'
+    | '/reception/bookings'
+    | '/reception/old-data'
+    | '/reception/patients'
     | '/experts/$expertSlug'
     | '/admin/experts/$expertId/edit'
+    | '/reception/booking/$source/$externalId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
     | '/expert'
     | '/patient'
+    | '/reception'
     | '/login'
     | '/'
     | '/admin/dashboard'
     | '/expert/dashboard'
     | '/patient/dashboard'
+    | '/reception/add-patient'
+    | '/reception/billing-settings'
+    | '/reception/dashboard'
+    | '/reception/day-log'
+    | '/reception/new-bookings'
+    | '/reception/prescriptions'
+    | '/reception/price-list'
+    | '/reception/reports'
     | '/bookings/$bookingId'
     | '/experts'
     | '/admin/experts/add'
     | '/expert/services/$serviceId'
+    | '/reception/billing/$billId'
+    | '/reception/billing/new'
+    | '/reception/bookings/$category'
+    | '/reception/old-data/insert'
+    | '/reception/old-data/records'
+    | '/reception/patients/$patientId'
     | '/experts/$expertSlug/$serviceSlug'
     | '/admin/bookings'
+    | '/admin/country-prices'
+    | '/admin/events-gallery'
     | '/admin/experts'
     | '/admin/patients'
     | '/admin/payments'
+    | '/admin/reviews'
     | '/expert/availability'
     | '/expert/bookings'
     | '/expert/profile'
     | '/expert/services'
     | '/patient/bookings'
     | '/patient/profile'
+    | '/reception/billing'
+    | '/reception/bookings'
+    | '/reception/old-data'
+    | '/reception/patients'
     | '/experts/$expertSlug'
     | '/admin/experts/$expertId/edit'
+    | '/reception/booking/$source/$externalId'
   id:
     | '__root__'
     | '/_app'
@@ -322,28 +589,51 @@ export interface FileRouteTypes {
     | '/_app/admin'
     | '/_app/expert'
     | '/_app/patient'
+    | '/_app/reception'
     | '/_auth/login'
     | '/_app/'
     | '/_app/admin/dashboard'
     | '/_app/expert/dashboard'
     | '/_app/patient/dashboard'
+    | '/_app/reception/add-patient'
+    | '/_app/reception/billing-settings'
+    | '/_app/reception/dashboard'
+    | '/_app/reception/day-log'
+    | '/_app/reception/new-bookings'
+    | '/_app/reception/prescriptions'
+    | '/_app/reception/price-list'
+    | '/_app/reception/reports'
     | '/_public/bookings/$bookingId'
     | '/_public/experts/'
     | '/_app/admin/experts/add'
     | '/_app/expert/services/$serviceId'
+    | '/_app/reception/billing/$billId'
+    | '/_app/reception/billing/new'
+    | '/_app/reception/bookings/$category'
+    | '/_app/reception/old-data/insert'
+    | '/_app/reception/old-data/records'
+    | '/_app/reception/patients/$patientId'
     | '/_public/experts/$expertSlug/$serviceSlug'
     | '/_app/admin/bookings/'
+    | '/_app/admin/country-prices/'
+    | '/_app/admin/events-gallery/'
     | '/_app/admin/experts/'
     | '/_app/admin/patients/'
     | '/_app/admin/payments/'
+    | '/_app/admin/reviews/'
     | '/_app/expert/availability/'
     | '/_app/expert/bookings/'
     | '/_app/expert/profile/'
     | '/_app/expert/services/'
     | '/_app/patient/bookings/'
     | '/_app/patient/profile/'
+    | '/_app/reception/billing/'
+    | '/_app/reception/bookings/'
+    | '/_app/reception/old-data/'
+    | '/_app/reception/patients/'
     | '/_public/experts/$expertSlug/'
     | '/_app/admin/experts/$expertId/edit'
+    | '/_app/reception/booking/$source/$externalId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -385,6 +675,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_app/reception': {
+      id: '/_app/reception'
+      path: '/reception'
+      fullPath: '/reception'
+      preLoaderRoute: typeof AppReceptionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/patient': {
       id: '/_app/patient'
       path: '/patient'
@@ -420,6 +717,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicBookingsBookingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/reception/reports': {
+      id: '/_app/reception/reports'
+      path: '/reports'
+      fullPath: '/reception/reports'
+      preLoaderRoute: typeof AppReceptionReportsRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/price-list': {
+      id: '/_app/reception/price-list'
+      path: '/price-list'
+      fullPath: '/reception/price-list'
+      preLoaderRoute: typeof AppReceptionPriceListRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/prescriptions': {
+      id: '/_app/reception/prescriptions'
+      path: '/prescriptions'
+      fullPath: '/reception/prescriptions'
+      preLoaderRoute: typeof AppReceptionPrescriptionsRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/new-bookings': {
+      id: '/_app/reception/new-bookings'
+      path: '/new-bookings'
+      fullPath: '/reception/new-bookings'
+      preLoaderRoute: typeof AppReceptionNewBookingsRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/day-log': {
+      id: '/_app/reception/day-log'
+      path: '/day-log'
+      fullPath: '/reception/day-log'
+      preLoaderRoute: typeof AppReceptionDayLogRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/dashboard': {
+      id: '/_app/reception/dashboard'
+      path: '/dashboard'
+      fullPath: '/reception/dashboard'
+      preLoaderRoute: typeof AppReceptionDashboardRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/billing-settings': {
+      id: '/_app/reception/billing-settings'
+      path: '/billing-settings'
+      fullPath: '/reception/billing-settings'
+      preLoaderRoute: typeof AppReceptionBillingSettingsRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/add-patient': {
+      id: '/_app/reception/add-patient'
+      path: '/add-patient'
+      fullPath: '/reception/add-patient'
+      preLoaderRoute: typeof AppReceptionAddPatientRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
     '/_app/patient/dashboard': {
       id: '/_app/patient/dashboard'
       path: '/dashboard'
@@ -447,6 +800,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/experts/$expertSlug'
       preLoaderRoute: typeof PublicExpertsExpertSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/reception/patients/': {
+      id: '/_app/reception/patients/'
+      path: '/patients'
+      fullPath: '/reception/patients'
+      preLoaderRoute: typeof AppReceptionPatientsIndexRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/old-data/': {
+      id: '/_app/reception/old-data/'
+      path: '/old-data'
+      fullPath: '/reception/old-data'
+      preLoaderRoute: typeof AppReceptionOldDataIndexRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/bookings/': {
+      id: '/_app/reception/bookings/'
+      path: '/bookings'
+      fullPath: '/reception/bookings'
+      preLoaderRoute: typeof AppReceptionBookingsIndexRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/billing/': {
+      id: '/_app/reception/billing/'
+      path: '/billing'
+      fullPath: '/reception/billing'
+      preLoaderRoute: typeof AppReceptionBillingIndexRouteImport
+      parentRoute: typeof AppReceptionRoute
     }
     '/_app/patient/profile/': {
       id: '/_app/patient/profile/'
@@ -490,6 +871,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppExpertAvailabilityIndexRouteImport
       parentRoute: typeof AppExpertRoute
     }
+    '/_app/admin/reviews/': {
+      id: '/_app/admin/reviews/'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AppAdminReviewsIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
     '/_app/admin/payments/': {
       id: '/_app/admin/payments/'
       path: '/payments'
@@ -511,6 +899,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminExpertsIndexRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/admin/events-gallery/': {
+      id: '/_app/admin/events-gallery/'
+      path: '/events-gallery'
+      fullPath: '/admin/events-gallery'
+      preLoaderRoute: typeof AppAdminEventsGalleryIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/country-prices/': {
+      id: '/_app/admin/country-prices/'
+      path: '/country-prices'
+      fullPath: '/admin/country-prices'
+      preLoaderRoute: typeof AppAdminCountryPricesIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
     '/_app/admin/bookings/': {
       id: '/_app/admin/bookings/'
       path: '/bookings'
@@ -524,6 +926,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/experts/$expertSlug/$serviceSlug'
       preLoaderRoute: typeof PublicExpertsExpertSlugServiceSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/reception/patients/$patientId': {
+      id: '/_app/reception/patients/$patientId'
+      path: '/patients/$patientId'
+      fullPath: '/reception/patients/$patientId'
+      preLoaderRoute: typeof AppReceptionPatientsPatientIdRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/old-data/records': {
+      id: '/_app/reception/old-data/records'
+      path: '/old-data/records'
+      fullPath: '/reception/old-data/records'
+      preLoaderRoute: typeof AppReceptionOldDataRecordsRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/old-data/insert': {
+      id: '/_app/reception/old-data/insert'
+      path: '/old-data/insert'
+      fullPath: '/reception/old-data/insert'
+      preLoaderRoute: typeof AppReceptionOldDataInsertRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/bookings/$category': {
+      id: '/_app/reception/bookings/$category'
+      path: '/bookings/$category'
+      fullPath: '/reception/bookings/$category'
+      preLoaderRoute: typeof AppReceptionBookingsCategoryRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/billing/new': {
+      id: '/_app/reception/billing/new'
+      path: '/billing/new'
+      fullPath: '/reception/billing/new'
+      preLoaderRoute: typeof AppReceptionBillingNewRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
+    '/_app/reception/billing/$billId': {
+      id: '/_app/reception/billing/$billId'
+      path: '/billing/$billId'
+      fullPath: '/reception/billing/$billId'
+      preLoaderRoute: typeof AppReceptionBillingBillIdRouteImport
+      parentRoute: typeof AppReceptionRoute
     }
     '/_app/expert/services/$serviceId': {
       id: '/_app/expert/services/$serviceId'
@@ -539,6 +983,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminExpertsAddRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/reception/booking/$source/$externalId': {
+      id: '/_app/reception/booking/$source/$externalId'
+      path: '/booking/$source/$externalId'
+      fullPath: '/reception/booking/$source/$externalId'
+      preLoaderRoute: typeof AppReceptionBookingSourceExternalIdRouteImport
+      parentRoute: typeof AppReceptionRoute
+    }
     '/_app/admin/experts/$expertId/edit': {
       id: '/_app/admin/experts/$expertId/edit'
       path: '/experts/$expertId/edit'
@@ -553,9 +1004,12 @@ interface AppAdminRouteChildren {
   AppAdminDashboardRoute: typeof AppAdminDashboardRoute
   AppAdminExpertsAddRoute: typeof AppAdminExpertsAddRoute
   AppAdminBookingsIndexRoute: typeof AppAdminBookingsIndexRoute
+  AppAdminCountryPricesIndexRoute: typeof AppAdminCountryPricesIndexRoute
+  AppAdminEventsGalleryIndexRoute: typeof AppAdminEventsGalleryIndexRoute
   AppAdminExpertsIndexRoute: typeof AppAdminExpertsIndexRoute
   AppAdminPatientsIndexRoute: typeof AppAdminPatientsIndexRoute
   AppAdminPaymentsIndexRoute: typeof AppAdminPaymentsIndexRoute
+  AppAdminReviewsIndexRoute: typeof AppAdminReviewsIndexRoute
   AppAdminExpertsExpertIdEditRoute: typeof AppAdminExpertsExpertIdEditRoute
 }
 
@@ -563,9 +1017,12 @@ const AppAdminRouteChildren: AppAdminRouteChildren = {
   AppAdminDashboardRoute: AppAdminDashboardRoute,
   AppAdminExpertsAddRoute: AppAdminExpertsAddRoute,
   AppAdminBookingsIndexRoute: AppAdminBookingsIndexRoute,
+  AppAdminCountryPricesIndexRoute: AppAdminCountryPricesIndexRoute,
+  AppAdminEventsGalleryIndexRoute: AppAdminEventsGalleryIndexRoute,
   AppAdminExpertsIndexRoute: AppAdminExpertsIndexRoute,
   AppAdminPatientsIndexRoute: AppAdminPatientsIndexRoute,
   AppAdminPaymentsIndexRoute: AppAdminPaymentsIndexRoute,
+  AppAdminReviewsIndexRoute: AppAdminReviewsIndexRoute,
   AppAdminExpertsExpertIdEditRoute: AppAdminExpertsExpertIdEditRoute,
 }
 
@@ -611,10 +1068,60 @@ const AppPatientRouteWithChildren = AppPatientRoute._addFileChildren(
   AppPatientRouteChildren,
 )
 
+interface AppReceptionRouteChildren {
+  AppReceptionAddPatientRoute: typeof AppReceptionAddPatientRoute
+  AppReceptionBillingSettingsRoute: typeof AppReceptionBillingSettingsRoute
+  AppReceptionDashboardRoute: typeof AppReceptionDashboardRoute
+  AppReceptionDayLogRoute: typeof AppReceptionDayLogRoute
+  AppReceptionNewBookingsRoute: typeof AppReceptionNewBookingsRoute
+  AppReceptionPrescriptionsRoute: typeof AppReceptionPrescriptionsRoute
+  AppReceptionPriceListRoute: typeof AppReceptionPriceListRoute
+  AppReceptionReportsRoute: typeof AppReceptionReportsRoute
+  AppReceptionBillingBillIdRoute: typeof AppReceptionBillingBillIdRoute
+  AppReceptionBillingNewRoute: typeof AppReceptionBillingNewRoute
+  AppReceptionBookingsCategoryRoute: typeof AppReceptionBookingsCategoryRoute
+  AppReceptionOldDataInsertRoute: typeof AppReceptionOldDataInsertRoute
+  AppReceptionOldDataRecordsRoute: typeof AppReceptionOldDataRecordsRoute
+  AppReceptionPatientsPatientIdRoute: typeof AppReceptionPatientsPatientIdRoute
+  AppReceptionBillingIndexRoute: typeof AppReceptionBillingIndexRoute
+  AppReceptionBookingsIndexRoute: typeof AppReceptionBookingsIndexRoute
+  AppReceptionOldDataIndexRoute: typeof AppReceptionOldDataIndexRoute
+  AppReceptionPatientsIndexRoute: typeof AppReceptionPatientsIndexRoute
+  AppReceptionBookingSourceExternalIdRoute: typeof AppReceptionBookingSourceExternalIdRoute
+}
+
+const AppReceptionRouteChildren: AppReceptionRouteChildren = {
+  AppReceptionAddPatientRoute: AppReceptionAddPatientRoute,
+  AppReceptionBillingSettingsRoute: AppReceptionBillingSettingsRoute,
+  AppReceptionDashboardRoute: AppReceptionDashboardRoute,
+  AppReceptionDayLogRoute: AppReceptionDayLogRoute,
+  AppReceptionNewBookingsRoute: AppReceptionNewBookingsRoute,
+  AppReceptionPrescriptionsRoute: AppReceptionPrescriptionsRoute,
+  AppReceptionPriceListRoute: AppReceptionPriceListRoute,
+  AppReceptionReportsRoute: AppReceptionReportsRoute,
+  AppReceptionBillingBillIdRoute: AppReceptionBillingBillIdRoute,
+  AppReceptionBillingNewRoute: AppReceptionBillingNewRoute,
+  AppReceptionBookingsCategoryRoute: AppReceptionBookingsCategoryRoute,
+  AppReceptionOldDataInsertRoute: AppReceptionOldDataInsertRoute,
+  AppReceptionOldDataRecordsRoute: AppReceptionOldDataRecordsRoute,
+  AppReceptionPatientsPatientIdRoute: AppReceptionPatientsPatientIdRoute,
+  AppReceptionBillingIndexRoute: AppReceptionBillingIndexRoute,
+  AppReceptionBookingsIndexRoute: AppReceptionBookingsIndexRoute,
+  AppReceptionOldDataIndexRoute: AppReceptionOldDataIndexRoute,
+  AppReceptionPatientsIndexRoute: AppReceptionPatientsIndexRoute,
+  AppReceptionBookingSourceExternalIdRoute:
+    AppReceptionBookingSourceExternalIdRoute,
+}
+
+const AppReceptionRouteWithChildren = AppReceptionRoute._addFileChildren(
+  AppReceptionRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRouteWithChildren
   AppExpertRoute: typeof AppExpertRouteWithChildren
   AppPatientRoute: typeof AppPatientRouteWithChildren
+  AppReceptionRoute: typeof AppReceptionRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -622,6 +1129,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRouteWithChildren,
   AppExpertRoute: AppExpertRouteWithChildren,
   AppPatientRoute: AppPatientRouteWithChildren,
+  AppReceptionRoute: AppReceptionRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
 }
 

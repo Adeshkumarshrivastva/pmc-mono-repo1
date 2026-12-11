@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -16,8 +17,10 @@ import {
 import { appointmentFormInput, type AppointmentFormInput } from '@/payload/actions/appointments/appointments.input'
 import { completeTrialSessionAppointment } from '@/payload/actions/appointments/appointments.actions'
 import { createTrialSessionOrder } from '@/payload/actions/payments/payments.action'
-import { env } from '@/env'
 import { TRIAL_SESSION_AMOUNT } from '@/lib/constants'
+import { useCountry } from '@/lib/country'
+import { usePrice } from '@/lib/price'
+import { DUBAI_SESSION_RATE } from '@/lib/dubai-rates'
 
 declare global {
   interface Window {
@@ -47,7 +50,11 @@ export default function AppointmentForm({ trigger }: AppointmentFormProps) {
 }
 
 function InputForm() {
+  // Lets reception file trial sessions booked from the Deep TMS pages under "Deep TMS"
+  const pathname = usePathname()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const country = useCountry()
+  const formatPrice = usePrice()
   const [isScriptLoaded, setIsScriptLoaded] = useState(false)
 
   useEffect(() => {
@@ -83,19 +90,14 @@ function InputForm() {
       return
     }
 
-    const key = env.NEXT_PUBLIC_RAZORPAY_KEY_ID
-    if (!key) {
-      toast.error('Online payment is currently unavailable. Please contact us for assistance.')
-      return
-    }
-
     setIsSubmitting(true)
     try {
-      const { orderId } = await createTrialSessionOrder()
+      // The server sends the key of the account that created the order (see payments.action.ts).
+      const { orderId, keyId, amount, currency } = await createTrialSessionOrder(country)
       const checkout = new window.Razorpay({
-        key,
-        amount: TRIAL_SESSION_AMOUNT * 100,
-        currency: 'INR',
+        key: keyId,
+        amount,
+        currency,
         name: 'Positive Mind Care',
         description: 'Trial Session Booking',
         order_id: orderId,
@@ -114,7 +116,11 @@ function InputForm() {
         }) => {
           try {
             await completeTrialSessionAppointment({
-              appointment: { ...values, amount: String(TRIAL_SESSION_AMOUNT) },
+              appointment: {
+                ...values,
+                amount: String(TRIAL_SESSION_AMOUNT),
+                category: pathname?.includes('deep-tms') ? 'deep-tms' : 'general',
+              },
               orderId: response.razorpay_order_id,
               paymentId: response.razorpay_payment_id,
               signature: response.razorpay_signature,
@@ -146,7 +152,7 @@ function InputForm() {
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="border border-border rounded-xl p-4 sm:p-6 lg:p-8">
       <div className="mb-4 rounded-lg border border-primary/20 bg-primary/5 p-3 text-center font-semibold text-primary">
-        Trial session fee: ₹{TRIAL_SESSION_AMOUNT}
+        Trial session fee: {country === 'dubai' ? DUBAI_SESSION_RATE : formatPrice(TRIAL_SESSION_AMOUNT)}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -218,7 +224,7 @@ function InputForm() {
             className="w-full py-3 text-sm font-semibold tracking-wider hover:bg-primary/90 transition-colors"
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Processing payment…' : `Pay ₹${TRIAL_SESSION_AMOUNT} and Book`}
+            {isSubmitting ? 'Processing payment…' : `Pay ${country === 'dubai' ? DUBAI_SESSION_RATE : formatPrice(TRIAL_SESSION_AMOUNT)} and Book`}
           </Button>
         </div>
       </div>

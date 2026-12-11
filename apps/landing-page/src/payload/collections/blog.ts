@@ -1,14 +1,18 @@
 import type { CollectionConfig } from 'payload'
 import { sendBlogNotification } from '../../lib/onesignal'
+import { adminOrSocialMediaAccess } from '../access/roles'
 
 export const Blog: CollectionConfig = {
   slug: 'blog',
   admin: {
     useAsTitle: 'title',
+    group: 'Awareness',
   },
   access: {
-    create: () => true,
+    create: adminOrSocialMediaAccess,
     read: () => true,
+    update: adminOrSocialMediaAccess,
+    delete: adminOrSocialMediaAccess,
   },
   fields: [
     {
@@ -54,7 +58,23 @@ export const Blog: CollectionConfig = {
       relationTo: 'services',
       label: 'Category',
       hasMany: true,
-      required: true,
+      validate: (value, { siblingData }) => {
+        const isFestival = (siblingData as { isFestival?: boolean } | undefined)?.isFestival
+        if (isFestival) return true
+        return Array.isArray(value) && value.length > 0 ? true : 'Category is required unless this is a Festival blog.'
+      },
+      admin: {
+        description: 'Required unless this is a Festival blog.',
+      },
+    },
+    {
+      name: 'isFestival',
+      type: 'checkbox',
+      label: 'Festival',
+      defaultValue: false,
+      admin: {
+        description: 'Tick to list this blog under the "Festival" category on the blogs page.',
+      },
     },
     {
       name: 'image',

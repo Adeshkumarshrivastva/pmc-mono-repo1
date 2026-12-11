@@ -8,11 +8,16 @@ import { achievementSection } from '../fields/achievement-section'
 import { quizSection } from '../fields/quiz-section'
 import { mapSection } from '../fields/map-section'
 import { webinarsSection } from '../fields/webinars-section'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Home: GlobalConfig = {
   slug: 'home',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'Home',
   fields: [

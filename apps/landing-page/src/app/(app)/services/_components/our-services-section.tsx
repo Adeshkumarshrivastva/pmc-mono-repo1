@@ -16,9 +16,9 @@ export default function OurServicesSection({ services, data }: OurServicesSectio
         <div className="max-w-7xl mx-auto mb-8 sm:mb-12 lg:mb-16 space-y-10">
           <div className="grid gap-6 md:gap-8 lg:gap-12">
             <div className="space-y-4 mx-auto">
-              <h2 className="text-primary-foreground text-2xl font-semibold leading-tight sm:text-3xl md:text-5xl">
+              <h1 className="page-title text-primary-foreground">
                 {data?.heading}
-              </h2>
+              </h1>
             </div>
             <div className="space-y-10">
               {services.map((service) => (
@@ -37,7 +37,7 @@ function ServiceCard({ service, actionButtonText }: { service: Service; actionBu
     <div className="p-4 sm:p-6 lg:p-8 bg-accent grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 rounded-3xl">
       <div className="flex flex-col lg:col-span-2 space-y-8 lg:space-y-14">
         <div className="space-y-6 flex-1">
-          <h3 className="text-primary text-2xl sm:text-3xl lg:text-4xl font-semibold">{service.name}</h3>
+          <h2 className="section-title text-primary">{service.name}</h2>
           <ul className="text-primary grid grid-cols-1 sm:grid-cols-2 gap-2 list-disc list-inside">
             {service.subservices?.docs?.map((subService) => {
               const service = subService as Service
@@ -54,7 +54,7 @@ function ServiceCard({ service, actionButtonText }: { service: Service; actionBu
       <div className="lg:col-span-1 order-first lg:order-last">
         {service.image && (
           <div className="relative w-full h-64 sm:h-80 lg:h-96 lg:w-96 mx-auto rounded-3xl overflow-hidden">
-            <Image src={getURLFromMedia(service.image)} alt={service.name ?? ''} fill className="object-cover" />
+            <Image src={getURLFromMedia(service.image)} alt={service.name || 'Positive Mind Care service'} fill className="object-cover" />
           </div>
         )}
       </div>

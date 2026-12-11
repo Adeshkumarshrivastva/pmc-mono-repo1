@@ -18,6 +18,33 @@ import { cookies } from 'next/headers'
 import { sendApprovalEmail, sendApprovalSMS, sendUnderReviewEmail } from './email.service'
 import { createZohoAmbassadorLead } from './zoho.service'
 
+// Atomically claims the next number for a key (one row per key, $inc so concurrent
+// enrollments never collide), retrying the rare race on that row's first-ever creation.
+async function nextCounter(key: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const counter = await prisma.counter.upsert({
+        where: { key },
+        create: { key, seq: 1 },
+        update: { seq: { increment: 1 } },
+      })
+      return counter.seq
+    } catch (error) {
+      const isUniqueViolation =
+        error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+      if (!isUniqueViolation || attempt === 2) throw error
+    }
+  }
+  throw new Error('Could not allocate a sequence number')
+}
+
+// e.g. "PMC/AMB/26/01" — one counter per enrollment year, reset each year
+async function nextAmbassadorCode() {
+  const year = String(new Date().getFullYear()).slice(-2)
+  const seq = await nextCounter(`ambassador-${year}`)
+  return `PMC/AMB/${year}/${String(seq).padStart(2, '0')}`
+}
+
 export async function getEnrollment(
   input: GetEnrollmentInput,
   enrollmentId: string,
@@ -77,11 +104,14 @@ export async function createEnrollment(input: CreateEnrollmentInput) {
   const idsToDelete = new Set<string>()
   if (byMobile) idsToDelete.add(byMobile.id)
   if (byEmail) idsToDelete.add(byEmail.id)
+  // A person re-enrolling keeps the ID they already had instead of burning a new number.
+  const previousCode = byMobile?.ambassadorCode ?? byEmail?.ambassadorCode ?? null
   for (const id of idsToDelete) {
     await prisma.enrollment.delete({ where: { id } })
   }
 
   try {
+    const ambassadorCode = previousCode ?? (await nextAmbassadorCode())
     const enrollment = await prisma.enrollment.create({
       data: {
         name: input.name,
@@ -90,6 +120,7 @@ export async function createEnrollment(input: CreateEnrollmentInput) {
         educationalQualification: input.educationalQualification,
         currentProfession: input.currentProfession,
         designation: input.designation,
+        ambassadorCode,
         governmentDocument: {
           connectOrCreate: {
             where: { fileName: input.governmentId.fileName },
@@ -225,11 +256,19 @@ export async function deleteEnrollment(enrollmentId: string) {
 
 export async function approveEnrollment(input: ApproveEnrollmentInput) {
   try {
+    // Enrollments created before IDs existed have none — give them one on approval.
+    const existing = await prisma.enrollment.findUnique({
+      where: { id: input.id },
+      select: { ambassadorCode: true },
+    })
     const approvedUser = await prisma.enrollment.update({
       where: { id: input.id },
       data: {
         status: EnrollmentStatus.APPROVED,
         approvedAt: dayjs().toISOString(),
+        ...(existing && !existing.ambassadorCode
+          ? { ambassadorCode: await nextAmbassadorCode() }
+          : {}),
       },
     })
 

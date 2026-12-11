@@ -18,8 +18,11 @@ export const ENDPOINTS = {
   MATERIAL_DOWNLOAD:(id) => `${API_BASE_URL}/api/materials/${id}/download`,
   MATERIAL_DELETE:  (id) => `${API_BASE_URL}/api/materials/${id}`,
 
+  DOWNLOAD_LEAD:   `${API_BASE_URL}/api/leads/download`,
+
   CREATE_PURCHASE_ORDER: `${API_BASE_URL}/api/payment/create-order`,
-  SKIP_PURCHASE_ORDER: `${API_BASE_URL}/api/payment/skip-order`,
+  CLAIM_AMBASSADOR: `${API_BASE_URL}/api/payment/ambassador-claim`,
+  CONFIRM_PURCHASE: (id) => `${API_BASE_URL}/api/payment/confirm/${id}`,
   MY_PURCHASES:    `${API_BASE_URL}/api/payment/my-purchases`,
   ADMIN_PURCHASES: `${API_BASE_URL}/api/payment/purchases`,
   PAYMENT_STATS:   `${API_BASE_URL}/api/payment/stats`,
@@ -234,9 +237,6 @@ export async function apiCheckAccess(materialId) {
 
 // Raises a real Razorpay order for this material — returns
 // { purchaseId, razorpayOrder, keyId } to open the Razorpay checkout with.
-// Payment itself is confirmed server-to-server by Razorpay's webhook, not by
-// the client, so the caller must poll apiCheckAccess() after checkout
-// succeeds rather than trusting the client-side response alone.
 export async function apiCreatePurchaseOrder({ materialId, name, email, phone, reason }) {
   const res = await fetch(ENDPOINTS.CREATE_PURCHASE_ORDER, {
     method: 'POST',
@@ -248,15 +248,32 @@ export async function apiCreatePurchaseOrder({ materialId, name, email, phone, r
   return data;
 }
 
-// Temporary testing shortcut — unlocks the material directly, no Razorpay.
-export async function apiSkipPurchase({ materialId, name, email, phone, reason }) {
-  const res = await fetch(ENDPOINTS.SKIP_PURCHASE_ORDER, {
+// Free access for approved ambassadors logging in with their ambassador phone number.
+// Resolves true if the material was unlocked, false for everyone else.
+export async function apiClaimAmbassador(materialId) {
+  if (!localStorage.getItem('pmc_token')) return false;
+  try {
+    const res = await fetch(ENDPOINTS.CLAIM_AMBASSADOR, {
+      method: 'POST',
+      headers: getIdentityHeaders(),
+      body: JSON.stringify({ materialId }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Verifies the signature the Razorpay checkout modal hands back and flips the
+// purchase to PAID right away — no dashboard webhook needed.
+export async function apiConfirmPurchase(purchaseId, { razorpayOrderId, razorpayPaymentId, razorpaySignature }) {
+  const res = await fetch(ENDPOINTS.CONFIRM_PURCHASE(purchaseId), {
     method: 'POST',
     headers: getIdentityHeaders(),
-    body: JSON.stringify({ materialId, name, email, phone, reason }),
+    body: JSON.stringify({ razorpayOrderId, razorpayPaymentId, razorpaySignature }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.message || 'Could not skip payment');
+  if (!res.ok) throw new Error(data.message || data.error || 'Could not confirm payment');
   return data;
 }
 
@@ -334,3 +351,16 @@ export async function apiSubmitFinalAssessment(courseGroup, { answers, longAnswe
 }
 
 export default ENDPOINTS;
+
+// The details form shown before someone's first course-material download —
+// sent to the clinic's Zoho CRM as a lead.
+export async function apiSubmitDownloadLead({ name, phone, age, email, address, materialTitle }) {
+  const res = await fetch(ENDPOINTS.DOWNLOAD_LEAD, {
+    method: 'POST',
+    headers: getIdentityHeaders(),
+    body: JSON.stringify({ name, phone, age, email, address, materialTitle }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'Could not submit your details');
+  return data;
+}

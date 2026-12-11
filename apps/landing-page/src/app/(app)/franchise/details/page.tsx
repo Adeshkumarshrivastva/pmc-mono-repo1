@@ -25,7 +25,7 @@ export default async function FranchiseDetailsPage() {
 
           {/* Hero Section */}
           <div className="mb-12">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-primary mb-6">
+            <h1 className="page-title text-primary mb-6">
               {franchise?.title || 'Franchise Opportunity'}
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl">
@@ -48,7 +48,7 @@ export default async function FranchiseDetailsPage() {
           {/* Content Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
             <div className="space-y-6">
-              <h2 className="text-3xl font-semibold text-primary">About Our Franchise</h2>
+              <h2 className="section-title text-primary">About Our Franchise</h2>
               <div className="prose prose-lg max-w-none text-foreground">
                 {franchise?.description ? (
                   <RichText data={franchise.description} />
@@ -62,7 +62,7 @@ export default async function FranchiseDetailsPage() {
             </div>
 
             <div className="space-y-6">
-              <h2 className="text-3xl font-semibold text-primary">Why Partner With Us?</h2>
+              <h2 className="section-title text-primary">Why Partner With Us?</h2>
               <ul className="space-y-4">
                 {franchise?.benefits && franchise.benefits.length > 0 ? (
                   franchise.benefits.map((item: any, index: number) => (
@@ -115,7 +115,7 @@ export default async function FranchiseDetailsPage() {
 
           {/* CTA Section */}
           <div className="bg-primary/10 border border-primary/20 rounded-2xl p-8 sm:p-12 text-center">
-            <h2 className="text-3xl sm:text-4xl font-bold text-primary mb-4">
+            <h2 className="section-title text-primary mb-4">
               Ready to Start Your Journey?
             </h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">

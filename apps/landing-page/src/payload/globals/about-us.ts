@@ -1,13 +1,18 @@
 import type { GlobalConfig } from 'payload'
 import { expertsSection } from '../fields/experts-section'
 import { contactSection } from '../fields/contact-section'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const AboutUs: GlobalConfig = {
   slug: 'about-us',
   access: {
     read: () => true,
+    update: adminAccess,
   },
   label: 'About Us',
+  admin: {
+    hidden: hiddenFromNonAdmin,
+  },
   fields: [
     {
       name: 'aboutUsHeroSection',

@@ -26,10 +26,10 @@ export default function HeroSection({ data }: HeroSectionProps) {
       <div className="relative z-10 mx-auto w-full xl:px-10 flex items-center justify-center">
         <div className="flex flex-col items-center justify-center max-w-7xl space-y-6 md:space-y-10">
           <div className="max-w-5xl space-y-6 md:space-y-10">
-            <h1 className="text-center text-2xl font-semibold text-accent md:text-4xl lg:text-6xl">
+            <h1 className="page-title text-center text-accent">
               {data?.title || ''}
             </h1>
-            <h2 className="text-center text-lg text-accent md:text-xl lg:text-2xl">{data?.subtitle || ''}</h2>
+            <h2 className="section-title text-center text-accent">{data?.subtitle || ''}</h2>
             <div className="text-center max-w-2xl lg:max-w-4xl mx-auto text-base text-accent lg:text-xl">
               {data?.description || ''}
             </div>

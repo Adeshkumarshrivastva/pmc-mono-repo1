@@ -82,7 +82,10 @@ export interface Config {
     franchiseRequest: FranchiseRequest;
     'popup-notifications': PopupNotification;
     souvenirs: Souvenir;
+    offers: Offer;
     news: News;
+    'social-media': SocialMedia;
+    reviews: Review;
     exports: Export;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -110,7 +113,10 @@ export interface Config {
     franchiseRequest: FranchiseRequestSelect<false> | FranchiseRequestSelect<true>;
     'popup-notifications': PopupNotificationsSelect<false> | PopupNotificationsSelect<true>;
     souvenirs: SouvenirsSelect<false> | SouvenirsSelect<true>;
+    offers: OffersSelect<false> | OffersSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
+    'social-media': SocialMediaSelect<false> | SocialMediaSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -193,6 +199,18 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  /**
+   * Controls what this user can see and manage. Reception (Main) sees all of reception; Reception (Assistant) can only create bills. Ambassador Admin grants sign-in to the ambassador portal’s admin dashboard by mobile number, using this account’s email — no access to this CMS.
+   */
+  role?: ('admin' | 'social-media' | 'reception' | 'reception-assistant' | 'ambassador-admin') | null;
+  /**
+   * Shown on the reception dashboard.
+   */
+  name?: string | null;
+  /**
+   * Optional. Reception staff sign in to the portal, and an Ambassador Admin to the ambassador dashboard, with an OTP sent to this number — add it whenever it’s ready; access is only granted once a number is saved here.
+   */
+  phone?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -210,7 +228,10 @@ export interface User {
  */
 export interface Media {
   id: string;
-  alt: string;
+  /**
+   * Optional. If left empty, it is generated from the file name.
+   */
+  alt?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -232,7 +253,14 @@ export interface Blog {
   title: string;
   slug: string;
   author: string;
-  category: (string | Service)[];
+  /**
+   * Required unless this is a Festival blog.
+   */
+  category?: (string | Service)[] | null;
+  /**
+   * Tick to list this blog under the "Festival" category on the blogs page.
+   */
+  isFestival?: boolean | null;
   image?: (string | null) | Media;
   content: {
     root: {
@@ -353,7 +381,7 @@ export interface Testimonial {
   title?: string | null;
   message?: string | null;
   /**
-   * YouTub video link
+   * YouTube video link (watch, youtu.be or embed link all work).
    */
   videoUrl?: string | null;
   updatedAt: string;
@@ -471,10 +499,15 @@ export interface Appointment {
   message?: string | null;
   dateTime: string;
   /**
-   * Amount in INR
+   * Amount in the currency below
    */
   amount: number;
+  currency?: ('INR' | 'AED') | null;
   paymentStatus: 'unpaid' | 'pending' | 'paid' | 'failed';
+  /**
+   * Used by the reception desk to file this under Deep TMS or Others.
+   */
+  category?: ('deep-tms' | 'general') | null;
   /**
    * Order ID from payment gateway
    */
@@ -492,6 +525,9 @@ export interface Webinar {
   date: string;
   speaker?: {
     name?: string | null;
+    /**
+     * Webinar image — shown on the webinar card and at the top of the webinar page.
+     */
     image?: (string | null) | Media;
     profession?: string | null;
   };
@@ -555,6 +591,10 @@ export interface PopupNotification {
   heading: string;
   description?: string | null;
   image?: (string | null) | Media;
+  /**
+   * Upload a single-page PDF to display it in place of the image above
+   */
+  pdf?: (string | null) | Media;
   primaryButton?: {
     text?: string | null;
     link?: string | null;
@@ -628,6 +668,37 @@ export interface Souvenir {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "offers".
+ */
+export interface Offer {
+  id: string;
+  title: string;
+  /**
+   * Shown on the Offers page; clicking it opens the image full screen
+   */
+  image: string | Media;
+  description?: string | null;
+  /**
+   * Shown on the Offers page
+   */
+  startDate?: string | null;
+  /**
+   * Shown on the Offers page
+   */
+  endDate?: string | null;
+  /**
+   * Only active offers are shown on the website
+   */
+  isActive?: boolean | null;
+  /**
+   * Lower numbers are shown first
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
  */
 export interface News {
@@ -667,12 +738,86 @@ export interface News {
          */
         potentialAudience?: string | null;
         /**
+         * The date this PR was published on this outlet. Leave empty to use "Published At" above.
+         */
+        prDate?: string | null;
+        /**
          * External URL this PR card should open (e.g., https://example.com/article)
          */
         link: string;
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-media".
+ */
+export interface SocialMedia {
+  id: string;
+  /**
+   * Required for every type except Newsletter.
+   */
+  title?: string | null;
+  /**
+   * Which Social Media tab this shows up under on the website.
+   */
+  type: 'reels' | 'video' | 'story' | 'post' | 'tour' | 'podcast' | 'weekly-digest' | 'interviews' | 'newsletter';
+  /**
+   * Upload the image or video for this Reel/Video/Story/Post/Tour (required). For a Newsletter it is optional: upload the newsletter PDF, or a cover image if you write the newsletter in the content box below.
+   */
+  media?: (string | null) | Media;
+  /**
+   * Short line shown under the title on the card.
+   */
+  caption?: string | null;
+  /**
+   * Full description shown when someone opens the post. Line breaks are kept.
+   */
+  description?: string | null;
+  /**
+   * Optional: write the newsletter here (headings, images, links). Shown in full on the newsletter page, below the uploaded PDF/image.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional: link to the original Instagram/YouTube/Facebook post.
+   */
+  link?: string | null;
+  /**
+   * Required for every type except Newsletter.
+   */
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Visitor reviews. Set Status to "Approved" to publish a review on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: string;
+  name: string;
+  rating: number;
+  message: string;
+  status: 'pending' | 'approved' | 'rejected';
   updatedAt: string;
   createdAt: string;
 }
@@ -871,8 +1016,20 @@ export interface PayloadLockedDocument {
         value: string | Souvenir;
       } | null)
     | ({
+        relationTo: 'offers';
+        value: string | Offer;
+      } | null)
+    | ({
         relationTo: 'news';
         value: string | News;
+      } | null)
+    | ({
+        relationTo: 'social-media';
+        value: string | SocialMedia;
+      } | null)
+    | ({
+        relationTo: 'reviews';
+        value: string | Review;
       } | null)
     | ({
         relationTo: 'exports';
@@ -929,6 +1086,9 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  role?: T;
+  name?: T;
+  phone?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -966,6 +1126,7 @@ export interface BlogSelect<T extends boolean = true> {
   slug?: T;
   author?: T;
   category?: T;
+  isFestival?: T;
   image?: T;
   content?: T;
   publishedAt?: T;
@@ -1067,7 +1228,9 @@ export interface AppointmentsSelect<T extends boolean = true> {
   message?: T;
   dateTime?: T;
   amount?: T;
+  currency?: T;
   paymentStatus?: T;
+  category?: T;
   orderId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1173,6 +1336,7 @@ export interface PopupNotificationsSelect<T extends boolean = true> {
   heading?: T;
   description?: T;
   image?: T;
+  pdf?: T;
   primaryButton?:
     | T
     | {
@@ -1231,6 +1395,21 @@ export interface SouvenirsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "offers_select".
+ */
+export interface OffersSelect<T extends boolean = true> {
+  title?: T;
+  image?: T;
+  description?: T;
+  startDate?: T;
+  endDate?: T;
+  isActive?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news_select".
  */
 export interface NewsSelect<T extends boolean = true> {
@@ -1245,9 +1424,38 @@ export interface NewsSelect<T extends boolean = true> {
         industry?: T;
         visitingCountry?: T;
         potentialAudience?: T;
+        prDate?: T;
         link?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-media_select".
+ */
+export interface SocialMediaSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  media?: T;
+  caption?: T;
+  description?: T;
+  content?: T;
+  link?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  name?: T;
+  rating?: T;
+  message?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1664,7 +1872,7 @@ export interface Home {
       location?: string | null;
       socialMediaLinks?:
         | {
-            socialMediaPlatform?: ('facebook' | 'x' | 'linkedin' | 'instagram') | null;
+            socialMediaPlatform?: ('facebook' | 'linkedin' | 'instagram' | 'telegram') | null;
             url?: string | null;
             id?: string | null;
           }[]
@@ -1872,7 +2080,7 @@ export interface DeepTm {
       location?: string | null;
       socialMediaLinks?:
         | {
-            socialMediaPlatform?: ('facebook' | 'x' | 'linkedin' | 'instagram') | null;
+            socialMediaPlatform?: ('facebook' | 'linkedin' | 'instagram' | 'telegram') | null;
             url?: string | null;
             id?: string | null;
           }[]
@@ -2152,7 +2360,7 @@ export interface AboutUs {
       location?: string | null;
       socialMediaLinks?:
         | {
-            socialMediaPlatform?: ('facebook' | 'x' | 'linkedin' | 'instagram') | null;
+            socialMediaPlatform?: ('facebook' | 'linkedin' | 'instagram' | 'telegram') | null;
             url?: string | null;
             id?: string | null;
           }[]

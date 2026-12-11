@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 import type { Home, Testimonial } from '@/payload/types'
 import { getURLFromMedia } from '@/payload/utils'
+import { toYouTubeEmbedUrl } from '@/lib/video'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 
@@ -18,11 +19,11 @@ export default function TestimonialSection({ data }: TestimonialSectionProps) {
 
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-12 sm:px-6 sm:py-16 md:px-8 md:py-20 lg:px-12 lg:py-24">
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 section-y">
         <div className="mx-auto max-w-7xl">
-          <div className="space-y-16">
+          <div className="space-y-5 sm:space-y-6">
             <div className="flex justify-between">
-              <h2 className="text-2xl font-semibold text-foreground sm:text-3xl md:text-5xl">{data?.title}</h2>
+              <h2 className="section-title text-foreground">{data?.title}</h2>
               <div className="flex gap-2 self-start sm:self-auto">
                 <Button
                   icon={<ArrowLeft className="h-4 w-4" />}
@@ -59,7 +60,7 @@ export default function TestimonialSection({ data }: TestimonialSectionProps) {
                       {match(typedTestimonial.type)
                         .returnType<React.ReactNode>()
                         .with('text', () => (
-                          <div className="w-full h-full bg-primary-foreground border border-border rounded-lg p-8">
+                          <div className="w-full h-full bg-primary-foreground border border-border rounded-lg p-6">
                             <blockquote className="text-foreground text-lg leading-relaxed mb-6 flex-grow">
                               &quot;{typedTestimonial.message}&quot;
                             </blockquote>
@@ -83,8 +84,10 @@ export default function TestimonialSection({ data }: TestimonialSectionProps) {
                         .with('video', () => (
                           <div className="w-full h-full bg-primary-foreground rounded-lg">
                             <iframe
-                              src={typedTestimonial.videoUrl ?? ''}
+                              src={toYouTubeEmbedUrl(typedTestimonial.videoUrl)}
                               title={typedTestimonial.authorName}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
                               className="w-full h-full rounded-lg aspect-video"
                             />
                           </div>

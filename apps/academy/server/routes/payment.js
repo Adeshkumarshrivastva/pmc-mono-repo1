@@ -1,6 +1,8 @@
 const express = require('express');
 
 const { resolveIdentity } = require('../middleware/identity');
+const authMiddleware = require('../middleware/authMiddleware');
+const User = require('../models/User');
 const { callMainApi } = require('../utils/mainApiClient');
 
 const router = express.Router();
@@ -36,25 +38,53 @@ router.post('/create-order', resolveIdentity, async (req, res) => {
   }
 });
 
-// POST /api/payment/skip-order  — temporary testing shortcut: marks the
-// purchase PAID directly, no Razorpay involved. Remove once testing is done.
-// body: { materialId, name, email, phone, reason }
-router.post('/skip-order', resolveIdentity, async (req, res) => {
+// POST /api/payment/ambassador-claim  (login required)
+// Approved ambassadors (apps/ambassador) get academy courses free when they log in with the
+// same phone number. The phone is taken from the verified account — never from the request —
+// and apps/server confirms the ambassador status server-to-server.
+// body: { materialId }
+router.post('/ambassador-claim', authMiddleware, resolveIdentity, async (req, res) => {
   try {
-    const { materialId, name, email, phone, reason } = req.body;
-    if (!materialId || !name || !email || !phone || !reason)
-      return res.status(400).json({ message: 'Name, email, phone and reason are required' });
+    const { materialId } = req.body;
+    if (!materialId) return res.status(400).json({ message: 'materialId is required' });
 
-    const { ok, status, data } = await callMainApi('/purchases/skip', {
+    const user = await User.findById(req.user.id);
+    if (!user || !user.phone) return res.status(403).json({ message: 'Not an ambassador' });
+
+    const { ok, status, data } = await callMainApi('/purchases/ambassador', {
       method: 'POST',
       identity: req.identity,
-      body: { materialId, name, email, phone, reason },
+      headers: { 'X-Internal-Secret': process.env.INTERNAL_API_SECRET || '' },
+      body: { materialId, name: user.name, email: user.email || undefined, phone: user.phone },
+    });
+    if (!ok) return res.status(status).json(data || { message: 'Server error' });
+    res.json(data);
+  } catch (err) {
+    console.error('Ambassador claim error:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// POST /api/payment/confirm/:purchaseId  — verifies the signature Razorpay's
+// checkout modal hands back right after payment, and flips the purchase to
+// PAID without needing a webhook registered in the Razorpay dashboard.
+router.post('/confirm/:purchaseId', resolveIdentity, async (req, res) => {
+  try {
+    const { purchaseId } = req.params;
+    const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body;
+    if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature)
+      return res.status(400).json({ message: 'Missing payment details' });
+
+    const { ok, status, data } = await callMainApi(`/purchases/${purchaseId}/confirm`, {
+      method: 'POST',
+      identity: req.identity,
+      body: { razorpayOrderId, razorpayPaymentId, razorpaySignature },
     });
     if (!ok) return res.status(status).json(data || { message: 'Server error' });
 
     res.json(data);
   } catch (err) {
-    console.error('Skip payment error:', err.message);
+    console.error('Confirm purchase error:', err.message);
     res.status(500).json({ message: 'Server error' });
   }
 });

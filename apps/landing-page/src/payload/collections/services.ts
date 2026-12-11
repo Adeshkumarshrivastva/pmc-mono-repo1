@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Services: CollectionConfig = {
   slug: 'services',
@@ -9,9 +10,13 @@ export const Services: CollectionConfig = {
   // 403s every unauthenticated request, including those.
   access: {
     read: () => true,
+    create: adminAccess,
+    update: adminAccess,
+    delete: adminAccess,
   },
   admin: {
     useAsTitle: 'name',
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {

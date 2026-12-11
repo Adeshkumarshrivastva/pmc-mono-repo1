@@ -130,7 +130,9 @@ function InitiateLoginForm({ onSuccess }: { onSuccess: (phoneNumber: string) => 
         })}
       >
         <div className="text-center">
-          <div className="font-semibold">Login or Sign up</div>
+          <div className="font-semibold">
+            Login or Sign up
+          </div>
           <div className="text-xs">We will send a code (via SMS & Whatsapp) to your mobile number</div>
         </div>
         <FormField

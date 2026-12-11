@@ -52,7 +52,7 @@ export default function Benefits({ data }: BenefitsSectionProps) {
                 <div className="relative h-[400px] w-full overflow-hidden rounded-md md:w-auto md:flex-[3]">
                   <Image
                     src={getURLFromMedia(reason.image)}
-                    alt=""
+                    alt={typeof reason.title === 'string' ? reason.title : 'Ambassador program benefit'}
                     className="object-cover"
                     fill
                   />

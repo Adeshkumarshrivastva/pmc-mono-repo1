@@ -1,5 +1,6 @@
 import { prisma } from '../../lib/db'
 import type { CourseMaterial } from '../../generated/prisma'
+import { reconcilePurchase } from './purchases.service'
 
 /**
  * Shared "can this identity see/download this material" check — used by the
@@ -29,8 +30,20 @@ export async function hasAccess(identity: string, material: CourseMaterial): Pro
     return !!prevAttempt
   }
 
-  const purchase = await prisma.purchase.findFirst({
-    where: { identity, materialId: material.id, status: 'PAID' },
+  // All attempts, not just the latest: a failed confirm can leave an earlier attempt stuck
+  // PENDING even after a later retry succeeded (or, rarer, the visitor was charged twice for
+  // the same material) — every PENDING row needs its own chance to reconcile against Razorpay.
+  const purchases = await prisma.purchase.findMany({
+    where: { identity, materialId: material.id },
+    orderBy: { createdAt: 'desc' },
   })
-  return !!purchase
+  if (purchases.length === 0) return false
+  if (purchases.some((purchase) => purchase.status === 'PAID')) return true
+
+  let unlocked = false
+  for (const purchase of purchases) {
+    const reconciled = await reconcilePurchase(purchase)
+    if (reconciled.status === 'PAID') unlocked = true
+  }
+  return unlocked
 }

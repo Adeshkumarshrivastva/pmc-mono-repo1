@@ -47,5 +47,37 @@ export const env = z
     // real phone without flipping NODE_ENV (which also changes cookie
     // sameSite/secure attributes used by the web portal). See lib/auth.ts.
     FORCE_REAL_OTP_SMS: z.string().optional(),
+    // Shared with the landing page (Payload CMS) so it can grant/revoke reception
+    // access server-to-server. Internal routes are disabled while this is unset.
+    INTERNAL_API_SECRET: z.string().optional(),
+    // Base URL of the ambassador portal incl. its base path (e.g. http://ambassador:3000/ambassador-app). Used to
+    // give approved ambassadors free academy courses; the feature is off while this is unset.
+    AMBASSADOR_APP_URL: z.string().optional(),
+    // Base URL of the landing page (website + Payload CMS). The reception desk pulls
+    // website bookings (trial sessions, package orders, outings) from it.
+    LANDING_PAGE_URL: z.string().optional(),
+    // HRMS module (apps/hrms): secret shared with it for one-click sign-in from reception. HRMS_URL is
+    // only needed when it is not at <portal host>/hrms-app (local development).
+    HRMS_URL: z.string().optional(),
+    HRMS_SSO_SECRET: z.string().optional(),
+    // Public base URL of this API (same as the portal's VITE_PUBLIC_API_BASE_URL). Links
+    // sent to patients (e.g. the bill PDF on WhatsApp) point here.
+    PUBLIC_API_BASE_URL: z.string().optional(),
+    // SMTP mailbox that emails bills to patients — a Gmail / Google Workspace address with
+    // an App Password works as-is. Bill emails are skipped while SMTP_USER/SMTP_PASS are unset.
+    SMTP_HOST: z.string().default('smtp.gmail.com'),
+    SMTP_PORT: z.coerce.number().default(465),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    // Optional display sender, e.g. "Positive Mind Care <billing@positivemindcare.com>"
+    SMTP_FROM: z.string().optional(),
+    // Dedicated mailbox for purchase confirmation emails (academy materials, packages,
+    // cards) — kept separate from the billing SMTP_* mailbox above. Falls back to
+    // SMTP_HOST/SMTP_USER/SMTP_PASS/SMTP_FROM when unset.
+    PURCHASE_EMAIL_HOST: z.string().optional(),
+    PURCHASE_EMAIL_PORT: z.coerce.number().optional(),
+    PURCHASE_EMAIL_USER: z.string().optional(),
+    PURCHASE_EMAIL_PASS: z.string().optional(),
+    PURCHASE_EMAIL_FROM: z.string().optional(),
   })
   .parse(process.env)

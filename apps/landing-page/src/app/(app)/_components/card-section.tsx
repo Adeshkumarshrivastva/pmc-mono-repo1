@@ -7,12 +7,14 @@ import type { Home } from '@/payload/types'
 import { getURLFromMedia } from '@/payload/utils'
 import { CheckIcon } from '@/components/ui/icons'
 import { toSiteHref } from '@/lib/links'
+import { usePrice } from '@/lib/price'
 
 type CardSectionProps = {
   data: Home['cardSection']
 }
 
 export default function CardSection({ data }: CardSectionProps) {
+  const formatPrice = usePrice()
   const [flippedCards, setFlippedCards] = useState<Record<number, boolean>>({})
 
   const toggleFlip = (index: number) => {
@@ -41,11 +43,11 @@ export default function CardSection({ data }: CardSectionProps) {
 
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-8 sm:px-6 sm:py-8 md:px-8 md:py-10 lg:px-12 lg:py-14 xl:px-16 xl:py-18">
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 section-y">
         <div className="max-w-7xl mx-auto">
           <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-12 mb-8 sm:mb-10">
             <div className="max-w-lg">
-              <h2 className="text-2xl font-semibold leading-tight text-primary sm:text-3xl md:text-4xl">
+              <h2 className="section-title text-primary">
                 {data?.title}
               </h2>
               <div className="text-xl font-semibold text-primary max-w-md mt-2">{data?.subTitle}</div>
@@ -91,7 +93,7 @@ export default function CardSection({ data }: CardSectionProps) {
                               WebkitBackfaceVisibility: 'hidden',
                             }}
                           >
-                            <Image src={getURLFromMedia(card.image ?? '')} alt={card.name || ''} fill className="object-contain rounded-2xl" />
+                            <Image src={getURLFromMedia(card.image ?? '')} alt={card.name || 'Positive Mind Care card'} fill className="object-contain rounded-2xl" />
                           </div>
 
                           {/* Back Side */}
@@ -104,10 +106,10 @@ export default function CardSection({ data }: CardSectionProps) {
                             }}
                           >
                             {backImageUrl ? (
-                              <Image src={backImageUrl} alt={card.name || ''} fill className="object-contain" />
+                              <Image src={backImageUrl} alt={card.name || 'Positive Mind Care card'} fill className="object-contain" />
                             ) : (
                               <div className="p-6 flex flex-col h-full">
-                                <h3 className="text-lg font-semibold text-primary-foreground mb-4">Features:</h3>
+                                <h3 className="card-title text-primary-foreground mb-4">Features:</h3>
                                 <div className="space-y-3 overflow-y-auto flex-grow">
                                   {card.features && card.features.length > 0 ? (
                                     card.features.map((feature, featureIndex) => (
@@ -147,7 +149,7 @@ export default function CardSection({ data }: CardSectionProps) {
                               href={`/cards/${card.slug}/book`}
                               className="flex-1 px-4 py-2 bg-card text-card-foreground rounded-lg font-medium hover:bg-card/90 transition-colors text-sm sm:text-base text-center"
                             >
-                              Buy - ₹{card.price}
+                              Buy - {formatPrice(Number(card.price))}
                             </Link>
                           ) : card.link ? (
                             <Link

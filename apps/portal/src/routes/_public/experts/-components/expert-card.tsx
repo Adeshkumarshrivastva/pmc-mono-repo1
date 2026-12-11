@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { honoClient, type HonoClient } from '@/lib/hono-client'
 import { Combobox } from '@/components/ui/combo-box'
 import { CURRENCY_CONFIG } from '@/lib/booking'
+import { convertForCountry, preferredCountry, useCountryPrices } from '@/lib/country-price'
 import { Marquee } from '@/components/ui/marquee'
 import { SERVICE_MODE_CONFIG } from '@/lib/service'
 import { specializationOptions } from '@/lib/expert'
@@ -33,6 +34,12 @@ function ExpertPage({ expert }: { expert: ExpertWithRelations }) {
   const { servicesProvided, name, slug, availability, expertise, experienceInYears } = expert
   const [selectedMode] = useState<ServiceMode | 'ALL'>('ALL')
   const [showAllServices, setShowAllServices] = useState(false)
+  const { data: countryPrices } = useCountryPrices()
+
+  function formatServicePrice(amount: number, serviceCurrency: string) {
+    const price = convertForCountry(amount, serviceCurrency, preferredCountry(), countryPrices)
+    return `${CURRENCY_CONFIG[price.currency].symbol}${price.amount}`
+  }
   const navigate = useNavigate()
 
   const allServiceModes = [...new Set(servicesProvided?.flatMap((s) => s.availableModes) || [])]
@@ -166,7 +173,7 @@ function ExpertPage({ expert }: { expert: ExpertWithRelations }) {
                 <div className="flex justify-between items-start mb-1">
                   <h4 className="font-medium text-foreground text-sm">{service.name}</h4>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-primary">{`${CURRENCY_CONFIG[service.currency || 'INR'].symbol}${service.price}`}</p>
+                    <p className="text-sm font-semibold text-primary">{formatServicePrice(service.price, service.currency || 'INR')}</p>
                     <div className="text-xs text-muted-foreground">{service.durationInMinutes} mins</div>
                   </div>
                 </div>

@@ -9,6 +9,7 @@ const materialsRoutes = require('./routes/materials');
 const paymentRoutes = require('./routes/payment');
 const quizRoutes = require('./routes/quiz');
 const courseRoutes = require('./routes/course');
+const leadsRoutes = require('./routes/leads');
 
 // Connect to MongoDB pmc-ambassador database
 connectDB();
@@ -30,6 +31,7 @@ app.use('/api/materials', materialsRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/quiz', quizRoutes);
 app.use('/api/course', courseRoutes);
+app.use('/api/leads', leadsRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'PMC Backend running with MongoDB' });

@@ -2,15 +2,16 @@ import type { C } from '../../lib/context'
 import { prisma } from '../../lib/db'
 import dayjs from '../../lib/dayjs'
 import type { CreateBookingInput } from './booking.input'
-import { DAY_MAP } from '../../lib/booking'
-import { DayOfWeek, ServiceMode } from '../../generated/prisma'
-import { dateToMinutes } from '../../lib/date'
 import { razorpayInstance } from '../../lib/razorpay'
 import { handlePostBooking } from '../../lib/post-booking'
 import { createLogger } from '../../lib/logger'
 import { getErrorMessage } from '../../lib/utils'
 
 const logger = createLogger('booking-service')
+
+// Flat price of one session for Dubai patients. Keep in step with apps/landing-page lib/dubai-rates.ts.
+const DUBAI_COUNTRY = 'United Arab Emirates (Dubai)'
+const DUBAI_SESSION_AED = 100
 
 export async function createBooking(c: C, input: CreateBookingInput) {
   const userId = c.var.user?.id
@@ -93,10 +94,8 @@ export async function createBooking(c: C, input: CreateBookingInput) {
   const startDateTime = new Date(input.startDateTime)
   const endDateTime = dayjs(startDateTime).add(service.durationInMinutes, 'minutes').toDate()
 
-  const slotCheck = await isSlotAvailable(expert.id, startDateTime, endDateTime, input.mode)
-  if (!slotCheck.isAvailable) {
-    return c.json({ error: slotCheck.reason || 'Slot not available' }, 404)
-  }
+  // Availability/conflict checks (past date, expert hours, blocked dates, overlapping
+  // bookings) disabled at the user's explicit request: any patient can book any slot.
 
   let servicePrice = service.price
 
@@ -117,6 +116,22 @@ export async function createBooking(c: C, input: CreateBookingInput) {
     servicePrice += additionalAmount
   }
 
+  // The rate is always looked up here, never taken from the client
+  let currency = service.currency
+  if (input.patientCountry === DUBAI_COUNTRY) {
+    // Flat rate: no conversion and no time-of-day charges
+    servicePrice = DUBAI_SESSION_AED
+    currency = 'AED'
+  } else if (input.patientCountry && service.currency === 'INR') {
+    const countryPrice = await prisma.countryPrice.findUnique({ where: { country: input.patientCountry } })
+    const rate = countryPrice
+    if (rate?.ratePer100) {
+      // ₹ x (rate per ₹100) gives the amount in hundredths of the target currency
+      servicePrice = Math.round(servicePrice * rate.ratePer100) / 100
+      currency = rate.currency
+    }
+  }
+
   try {
     const result = await prisma.$transaction(async (tx) => {
       const draftBooking = await tx.booking.create({
@@ -134,7 +149,8 @@ export async function createBooking(c: C, input: CreateBookingInput) {
           serviceDurationInMinutes: service.durationInMinutes,
           serviceBufferTimeAfterInMinutes: service.bufferTimeAfterInMinutes,
           serviceBufferTimeBeforeInMinutes: service.bufferTimeBeforeInMinutes,
-          serviceCurrency: service.currency,
+          serviceCurrency: currency,
+          patientCountry: input.patientCountry,
           preBookingQnA: input.prebookingQnA,
           mode: input.mode,
           inPersonLocation: input.mode === 'IN_PERSON' ? service.inPersonLocation : null,
@@ -148,14 +164,14 @@ export async function createBooking(c: C, input: CreateBookingInput) {
           patientId: patient.id,
           serviceId: service.id,
           serviceName: service.name,
-          serviceCurrency: service.currency,
+          serviceCurrency: currency,
           servicePrice: servicePrice,
           bookingId: draftBooking.id,
           paymentMode: service.paymentMode,
           // TODO: Later, we will take the partial payment amount as input from the patient
           amountPaid: servicePrice,
           isPartialPayment: false,
-          amountCurrency: 'INR',
+          amountCurrency: currency,
         },
       })
 
@@ -164,13 +180,13 @@ export async function createBooking(c: C, input: CreateBookingInput) {
 
     if (service.paymentMode === 'ONLINE') {
       const razorpayOrder = await razorpayInstance.orders.create({
-        amount: result.pendingPayment.amountPaid * 100,
+        amount: Math.round(result.pendingPayment.amountPaid * 100),
         currency: result.pendingPayment.serviceCurrency,
         notes: {
           bookingId: result.draftBooking.id,
           serviceId: service.id,
           serviceName: service.name,
-          servicePrice: service.price,
+          servicePrice: servicePrice,
           expertId: expert.id,
           patientId: patient.id,
           paymentId: result.pendingPayment.id,
@@ -363,104 +379,6 @@ export async function getBookingStats(c: C) {
   ])
 
   return c.json(stats)
-}
-
-async function isSlotAvailable(
-  expertId: string,
-  startDateTime: Date,
-  endDateTime: Date,
-  mode: ServiceMode,
-): Promise<{ isAvailable: boolean; reason?: string }> {
-  const now = dayjs().utc()
-
-  const slotStart = dayjs(startDateTime)
-
-  if (slotStart.isBefore(now)) {
-    return { isAvailable: false, reason: 'Slot is in the past' }
-  }
-
-  const slotEnd = dayjs(endDateTime)
-
-  const dayOfTheWeek = Object.keys(DAY_MAP).find((key) => DAY_MAP[key as DayOfWeek] === slotStart.day()) as DayOfWeek
-
-  const weeklySchedule = await prisma.expertAvailability.findMany({
-    where: {
-      expertId,
-      dayOfTheWeek,
-      isActive: { not: false },
-      OR: [{ mode: null }, { mode }],
-    },
-    select: {
-      startTime: true,
-      endTime: true,
-    },
-  })
-
-  if (weeklySchedule.length === 0) {
-    return { isAvailable: false, reason: 'No availability on this day of the week' }
-  }
-
-  const slotStartMinutes = dateToMinutes(startDateTime)
-  const slotEndMinutes = dateToMinutes(endDateTime)
-
-  const fitsInSchedule = weeklySchedule.some((schedule) => {
-    const scheduleStartMinutes = dateToMinutes(schedule.startTime)
-    const scheduleEndMinutes = dateToMinutes(schedule.endTime)
-
-    return slotStartMinutes >= scheduleStartMinutes && slotEndMinutes <= scheduleEndMinutes
-  })
-
-  if (!fitsInSchedule) {
-    return { isAvailable: false, reason: 'Slot is outside of available hours' }
-  }
-
-  const blockDates = await prisma.expertBlockDates.findMany({
-    where: {
-      expertId: expertId,
-      startDate: { lte: endDateTime },
-      endDate: { gte: startDateTime },
-    },
-  })
-
-  if (blockDates.length > 0) {
-    return { isAvailable: false, reason: 'Date is blocked' }
-  }
-
-  const conflictingBookings = await prisma.booking.findMany({
-    where: {
-      expertId: expertId,
-      status: { in: ['BOOKED', 'DRAFT'] },
-      OR: [
-        {
-          // Booking starts during our slot
-          startDateTime: {
-            gte: slotStart.toDate(),
-            lt: slotEnd.toDate(),
-          },
-        },
-        {
-          // Booking ends during our slot
-          endDateTime: {
-            gt: slotStart.toDate(),
-            lte: slotEnd.toDate(),
-          },
-        },
-        {
-          // Booking completely overlaps our slot
-          AND: [{ startDateTime: { lte: slotStart.toDate() } }, { endDateTime: { gte: slotEnd.toDate() } }],
-        },
-      ],
-    },
-    select: {
-      id: true,
-    },
-  })
-
-  if (conflictingBookings.length > 0) {
-    return { isAvailable: false, reason: 'Slot conflicts with existing bookings' }
-  }
-
-  return { isAvailable: true }
 }
 
 export async function getBookingWithPayments(c: C, bookingId: string) {

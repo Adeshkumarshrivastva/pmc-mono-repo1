@@ -1,12 +1,17 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const Souvenir: CollectionConfig = {
   slug: 'souvenirs',
   access: {
     read: () => true,
+    create: adminAccess,
+    update: adminAccess,
+    delete: adminAccess,
   },
   admin: {
     useAsTitle: 'title',
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {

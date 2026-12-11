@@ -12,6 +12,9 @@ import { Combobox } from '@/components/ui/combo-box'
 import { Marquee } from '@/components/ui/marquee'
 import type { Home } from '@/payload/types'
 import { cn, CURRENCY_CONFIG } from '@/lib/utils'
+import { usePrice } from '@/lib/price'
+import { useArabicLabel, useCountry } from '@/lib/country'
+import { DUBAI_SESSION_RATE } from '@/lib/dubai-rates'
 import { getFileUrl, fetchPublicExperts, type Expert } from '@/lib/experts'
 import { getURLFromMedia } from '@/payload/utils'
 
@@ -34,6 +37,9 @@ function ExpertGrid({ expert }: { expert: ExpertWithRelations }) {
   const [selectedMode] = useState<string | 'ALL'>('ALL')
   const [showAllServices, setShowAllServices] = useState(false)
   const router = useRouter()
+  const formatPrice = usePrice()
+  const label = useArabicLabel()
+  const visitorCountry = useCountry()
 
   const services = (servicesProvided as any[]) || []
 
@@ -52,80 +58,70 @@ function ExpertGrid({ expert }: { expert: ExpertWithRelations }) {
 
   return (
     <div className="bg-white rounded-3xl border border-border shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col">
-      <div className="p-4 pb-4 text-slate-900 flex flex-col flex-1">
-        <div className="flex items-start gap-4 mb-3">
-          <div className="relative w-28 h-28 shrink-0">
+      <div className="p-4 text-slate-900 flex flex-col flex-1">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="relative w-20 h-24 shrink-0 overflow-hidden rounded-xl bg-slate-100">
             {expert.image || expert.file ? (
-              <div className="relative flex-shrink-0">
-                <div className="w-28 h-28">
-                  <img
-                    src={expert.file ? getFileUrl(expert.file.fileName) : expert.image!}
-                    alt={name}
-                    className="w-full h-full object-cover rounded-xl"
-                  />
-                </div>
-              </div>
+              <img
+                src={expert.file ? getFileUrl(expert.file.fileName) : expert.image!}
+                alt={name}
+                className="w-full h-full object-cover"
+              />
             ) : (
-              <UserIcon className="size-6 text-gray-400" />
+              <div className="w-full h-full flex items-center justify-center">
+                <UserIcon className="size-6 text-gray-400" />
+              </div>
             )}
             <Link
               href={`/portal/experts/${slug}`}
-              className="absolute bottom-0 left-0 right-0 bg-black text-white text-xs font-medium py-1 text-center rounded-b-xl hover:opacity-90 transition"
+              className="absolute bottom-0 left-0 right-0 bg-black/75 text-white text-[10px] leading-tight font-medium px-1 py-1 text-center hover:bg-black transition"
             >
-              VIEW PROFILE
+              {label('VIEW PROFILE', 'الملف الشخصي')}
             </Link>
           </div>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between">
-              <h3 className="font-bold text-slate-900 truncate">{name}</h3>
-              <div className="flex items-center gap-1 bg-yellow-100 px-2 py-1 rounded-full">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                <span className="text-sm font-medium text-yellow-700">{expert.avgRating || '—'}</span>
-              </div>
-            </div>
-
-            {/* {isExpertOnline(expert.availability) ? (
-              <div className="flex w-fit items-center gap-1 bg-primary/10 px-2 py-1 rounded-full mb-1">
-                <div className="size-2 bg-primary rounded-full animate-pulse"></div>
-                <div className="text-xs font-medium text-primary">Online</div>
-              </div>
-            ) : null} */}
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <h3 className="font-bold text-base text-slate-900 leading-snug text-balance break-words">{name}</h3>
 
             {experienceInYears ? (
-              <div className="text-xs text-slate-500 mb-1">
-                Experience:{' '}
+              <div className="text-xs text-slate-500">
+                {label('Experience', 'الخبرة')}:{' '}
                 <span className="font-semibold text-slate-900">
                   {experienceInYears} {experienceInYears === 1 ? 'year' : 'years'}
                 </span>
               </div>
             ) : null}
 
-            {expertise ? (
-              <div>
-                <div className="text-xs text-slate-500 mb-1">Expertise:</div>
-
-                <div className="group/marquee">
-                  <Marquee pauseOnHover className="[--duration:30s] [--gap:0.5rem] p-1" repeat={2}>
-                    {(typeof expertise === 'string'
-                      ? (expertise as string).split(',').map((q: string) => q.trim())
-                      : Array.isArray(expertise)
-                        ? (expertise as string[])
-                        : []
-                    ).map((qual: string, index: number) => (
-                      <span
-                        key={index}
-                        className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap"
-                      >
-                        {qual}
-                      </span>
-                    ))}
-                  </Marquee>
-                </div>
-              </div>
-            ) : null}
+            <div className="inline-flex items-center gap-1 bg-yellow-100 px-2 py-0.5 rounded-full">
+              <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+              <span className="text-xs font-medium text-yellow-700">{expert.avgRating || '—'}</span>
+            </div>
           </div>
         </div>
+
+        {expertise ? (
+          <div className="mb-3">
+            <div className="text-xs text-slate-500 mb-1">{label('Expertise', 'التخصص')}:</div>
+
+            <div className="group/marquee">
+              <Marquee pauseOnHover className="[--duration:30s] [--gap:0.5rem] p-0" repeat={2}>
+                {(typeof expertise === 'string'
+                  ? (expertise as string).split(',').map((q: string) => q.trim())
+                  : Array.isArray(expertise)
+                    ? (expertise as string[])
+                    : []
+                ).map((qual: string, index: number) => (
+                  <span
+                    key={index}
+                    className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap"
+                  >
+                    {qual}
+                  </span>
+                ))}
+              </Marquee>
+            </div>
+          </div>
+        ) : null}
 
         <div className="mb-3 mt-auto">
           <div className="flex items-center justify-between">
@@ -141,11 +137,15 @@ function ExpertGrid({ expert }: { expert: ExpertWithRelations }) {
 
           <div className="space-y-2">
             {(showAllServices ? filteredServices : filteredServices.slice(0, 2)).map((service) => (
-              <div key={service.id} className="bg-card-accent rounded-lg p-3 border border-border">
-                <div className="flex justify-between items-start mb-1">
+              <div key={service.id} className="bg-card-accent rounded-lg px-3 py-2 border border-border">
+                <div className="flex justify-between items-center gap-3">
                   <h4 className="font-medium text-slate-900 text-sm">{service.name}</h4>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-primary">{`${CURRENCY_CONFIG[service.currency || 'INR']?.symbol || '₹'}${service.price}`}</p>
+                    <p className="text-sm font-semibold text-primary">{visitorCountry === 'dubai'
+                      ? DUBAI_SESSION_RATE
+                      : (service.currency || 'INR') === 'INR'
+                      ? formatPrice(Number(service.price))
+                      : `${CURRENCY_CONFIG[service.currency]?.symbol || '₹'}${service.price}`}</p>
                     <div className="text-xs text-slate-500">{service.durationInMinutes} mins</div>
                   </div>
                 </div>
@@ -166,24 +166,23 @@ function ExpertGrid({ expert }: { expert: ExpertWithRelations }) {
           ) : null}
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-border">
-          <div className="flex items-center gap-4">
-            <div>
-              <div className="text-xs text-slate-500 mb-1">Next available slot:</div>
-              <div className="text-sm font-medium text-orange-600 flex items-center gap-1">
-                <Calendar className="w-4 h-4" />
-                {nextSlot}
-              </div>
+        <div className="flex flex-col gap-3 pt-3 border-t border-border">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <div className="text-xs text-slate-500">{label('Next available slot', 'أقرب موعد')}:</div>
+            <div className="text-sm font-medium text-orange-600 flex items-center gap-1">
+              <Calendar className="w-4 h-4 shrink-0" />
+              {nextSlot}
             </div>
           </div>
 
           <Button
+            className="w-full h-10 whitespace-nowrap text-sm font-semibold"
             size="sm"
             onClick={() => {
               router.push(`/portal/experts/${expert.slug}`)
             }}
           >
-            BOOK
+            {label('BOOK', 'احجز')}
           </Button>
         </div>
       </div>
@@ -192,6 +191,7 @@ function ExpertGrid({ expert }: { expert: ExpertWithRelations }) {
 }
 
 function ExpertsGrid({ experts }: { experts: ExpertWithRelations[] }) {
+  const label = useArabicLabel()
   const router = useRouter()
   const [startIdx, setStartIdx] = useState(0)
   const cardsPerPage = 4
@@ -210,8 +210,8 @@ function ExpertsGrid({ experts }: { experts: ExpertWithRelations[] }) {
   const visibleExperts = experts.slice(startIdx, startIdx + cardsPerPage)
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+    <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5">
         {visibleExperts.map((expert) => (
           <ExpertGrid key={expert.id} expert={expert} />
         ))}
@@ -238,7 +238,7 @@ function ExpertsGrid({ experts }: { experts: ExpertWithRelations[] }) {
         </div>
       ) : null} */}
 
-      <div className="flex justify-center mt-4 mb-8">
+      <div className="flex justify-center">
         <Button
           variant="outline"
           onClick={() => {
@@ -247,7 +247,7 @@ function ExpertsGrid({ experts }: { experts: ExpertWithRelations[] }) {
           className="min-w-[130px] text-lg bg-accent text-primary items-center"
         >
           <span className="flex items-center gap-1">
-            View All <ArrowRight className="size-5" />
+            {label('View All', 'عرض الكل')} <ArrowRight className="size-5" />
           </span>
         </Button>
       </div>
@@ -261,6 +261,7 @@ export type BookingSectionProps = {
 }
 
 export default function BookingSection({ data }: BookingSectionProps) {
+  const label = useArabicLabel()
   const backgroundImageUrl = getURLFromMedia(data?.bookingSectionImage ?? '')
 
   const [filters, setFilters] = useState<FilterState>({
@@ -372,7 +373,7 @@ export default function BookingSection({ data }: BookingSectionProps) {
   }
 
   return (
-    <div className="bg-primary min-h-[600px] sm:min-h-[700px] xl:min-h-[800px] flex items-center relative px-4 py-8 overflow-hidden">
+    <div className="bg-primary flex items-center relative px-4 py-6 sm:py-8 overflow-hidden">
       {backgroundImageUrl ? (
         <Image
           src={backgroundImageUrl}
@@ -385,16 +386,16 @@ export default function BookingSection({ data }: BookingSectionProps) {
       ) : null}
 
       <div className="relative 2xl:container w-full mx-auto xl:px-10 z-10">
-        <div className="flex flex-col md:flex-row justify-center items-center mb-8 gap-4">
-          <div className="max-w-3xl mt-10 mb-8">
-            <h1 className="text-2xl md:text-4xl lg:text-6xl font-semibold text-accent text-center">
+        <div className="flex justify-center items-center mb-5">
+          <div className="max-w-3xl">
+            <h1 className="page-title text-accent text-center">
               {data?.title || ''}
             </h1>
           </div>
         </div>
 
         {/* Bar */}
-        <div className="w-full flex justify-center mb-8">
+        <div className="w-full flex justify-center mb-6">
           <div className="bg-white rounded-2xl shadow-lg flex items-center flex-wrap md:flex-nowrap px-4 py-3 gap-0 max-w-5xl w-full">
             {/* Search Input */}
             <div className="flex items-center flex-1 min-w-[200px]">
@@ -406,7 +407,7 @@ export default function BookingSection({ data }: BookingSectionProps) {
               /> */}
               <input
                 type="text"
-                placeholder="Start typing to search experts..."
+                placeholder={label('Search experts', 'ابحث عن خبير')}
                 className="flex-1 h-10 px-3 bg-transparent focus-visible:outline-none placeholder:text-gray-400 text-lg"
                 value={filters.search}
                 onChange={(e) => updateFilter('search', e.target.value)}
@@ -482,7 +483,7 @@ export default function BookingSection({ data }: BookingSectionProps) {
         </div>
 
         {/* Grid Area */}
-        <div className="flex-1 w-full pt-8">
+        <div className="flex-1 w-full">
           {match(expertsQuery)
             .with({ status: 'pending' }, () => <ExpertsGridSkeleton />)
             .with({ status: 'error' }, ({ error }) => (
@@ -494,7 +495,7 @@ export default function BookingSection({ data }: BookingSectionProps) {
               const expertList = filteredExperts || []
               return expertList.length === 0 ? (
                 <div className="h-64 flex items-center justify-center rounded-2xl bg-white text-slate-500">
-                  No experts found
+                  {label('No experts found', 'لم يتم العثور على خبراء')}
                 </div>
               ) : (
                 <ExpertsGrid experts={expertList} />
@@ -546,8 +547,8 @@ function ExpertsGridSkeleton() {
 function ExpertCardSkeleton() {
   return (
     <div className="bg-[#FFFFF5] rounded-3xl border border-border shadow-sm p-6 animate-pulse">
-      <div className="flex items-start gap-4 mb-6">
-        <div className="w-36 h-40 bg-gray-200 rounded-xl flex-shrink-0"></div>
+      <div className="flex items-start gap-3 mb-4">
+        <div className="w-20 h-24 bg-gray-200 rounded-xl flex-shrink-0"></div>
         <div className="flex-1">
           <div className="h-5 bg-gray-200 rounded mb-2"></div>
           <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>

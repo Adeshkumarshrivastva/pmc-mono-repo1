@@ -1,9 +1,15 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
+
 export const QuizPage: GlobalConfig = {
   slug: 'quiz-page',
   access: {
     read: () => true,
+    update: adminAccess,
+  },
+  admin: {
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {

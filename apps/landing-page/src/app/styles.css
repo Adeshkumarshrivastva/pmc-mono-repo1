@@ -75,10 +75,68 @@
   animation: marquee-vertical var(--duration) linear infinite;
 }
 
+/* One copy of the items: enters from the right, leaves fully on the left, then restarts. */
+@keyframes marquee-single {
+  from {
+    transform: translateX(100cqw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-marquee-single {
+  animation: marquee-single var(--duration) linear infinite;
+}
+
 .list-bullet {
   @apply list-disc list-inside;
 }
 
 .transform-style-preserve-3d {
   transform-style: preserve-3d;
+}
+
+/* ---- Site-wide typography + section rhythm (one pattern for every page) ---- */
+/* h1: one per page. h2: section titles. h3: card/sub titles. h4: small labels. */
+.page-title {
+  @apply text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl;
+}
+.section-title {
+  @apply text-2xl font-semibold leading-tight sm:text-3xl lg:text-4xl;
+}
+.card-title {
+  @apply text-lg font-semibold leading-snug sm:text-xl;
+}
+.sub-title {
+  @apply text-base font-semibold leading-snug;
+}
+/* compact vertical spacing between landing-page sections */
+.section-y {
+  @apply py-5 sm:py-6 lg:py-8;
+}
+
+/* Rich text from the CMS can wrap a title in <p>/<h1>/<h2>: keep it the size of its parent heading */
+.page-title *,
+.section-title *,
+.card-title *,
+.sub-title * {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}
+/* Headings typed inside CMS body text: never bigger than the page's own section titles */
+.payload-richtext h1,
+.payload-richtext h2 {
+  @apply mt-6 mb-3 text-xl font-semibold leading-snug sm:text-2xl;
+}
+.payload-richtext h3 {
+  @apply mt-5 mb-2 text-lg font-semibold leading-snug;
+}
+.payload-richtext h4,
+.payload-richtext h5,
+.payload-richtext h6 {
+  @apply mt-4 mb-2 text-base font-semibold leading-snug;
 }

@@ -10,6 +10,8 @@ import { createCatalogOrder } from '@/payload/actions/payments/payments.action'
 import { openRazorpayCheckout } from '@/lib/razorpay-checkout'
 import { env } from '@/env'
 import { toast } from 'sonner'
+import { PurchaseSuccessDialog } from '@/components/ui/purchase-success-dialog'
+import { usePrice } from '@/lib/price'
 
 const bookingFormSchema = z.object({
   fullName: z.string().min(2, 'Name is required'),
@@ -27,7 +29,9 @@ type BookingFormSectionProps = {
 }
 
 export default function BookingFormSection({ packageName, packagePrice, packageSlug }: BookingFormSectionProps) {
+  const formatPrice = usePrice()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [successOpen, setSuccessOpen] = useState(false)
 
   const form = useForm<BookingFormData>({
     resolver: zodResolver(bookingFormSchema),
@@ -50,9 +54,11 @@ async function onSubmit(data: BookingFormData) {
         description: `Booking for ${packageName}`,
         prefill: { name: data.fullName, email: data.email, contact: data.phone },
         notes: { package: packageName, message: data.message },
+        catalog: { kind: 'package', key: packageSlug },
       })
       if (paid) {
-        toast.success('Payment successful!', { description: 'Our team will contact you shortly.' })
+        setSuccessOpen(true)
+        form.reset()
       } else {
         toast.error('Payment cancelled')
       }
@@ -76,9 +82,9 @@ async function onSubmit(data: BookingFormData) {
                 ← Back
               </Link>
               
-              <h2 className="text-3xl font-semibold text-primary sm:text-4xl lg:text-5xl">
+              <h1 className="page-title text-primary">
                 Book {packageName}
-              </h2>
+              </h1>
               
               <div className="text-lg text-foreground">
                 Complete your booking by filling in the details
@@ -92,7 +98,7 @@ async function onSubmit(data: BookingFormData) {
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-muted-foreground mb-1">Total Amount</p>
-                    <p className="text-3xl font-bold text-primary">₹ {packagePrice}</p>
+                    <p className="text-3xl font-bold text-primary">{formatPrice(Number(packagePrice))}</p>
                   </div>
                 </div>
               </div>
@@ -194,7 +200,7 @@ async function onSubmit(data: BookingFormData) {
                       variant="secondary"
                       className="w-full py-3 text-sm font-semibold transition-colors"
                     >
-                      {isSubmitting ? 'Processing...' : `Pay Now - ₹${packagePrice}`}
+                      {isSubmitting ? 'Processing...' : `Pay Now - ${formatPrice(Number(packagePrice))}`}
                     </Button>
                   </div>
                 </div>
@@ -203,6 +209,7 @@ async function onSubmit(data: BookingFormData) {
           </div>
         </div>
       </div>
+      <PurchaseSuccessDialog open={successOpen} onOpenChange={setSuccessOpen} itemName={packageName} />
     </section>
   )
 }

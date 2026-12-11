@@ -13,7 +13,7 @@ export default async function EventsPage() {
       <div className="max-w-[1600px] mx-auto px-4 py-10 sm:px-6 sm:py-14 lg:px-12 lg:py-20 xl:px-16 xl:py-24">
         {/* Page Header */}
         <div className="space-y-6 mb-16 text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-primary">
+          <h1 className="page-title text-primary">
             {data.title}
           </h1>
           
@@ -28,7 +28,7 @@ export default async function EventsPage() {
         {data.imagesSection?.images && data.imagesSection.images.length > 0 && (
           <div className="mb-20">
             <div className="mb-8">
-              <h2 className="text-3xl sm:text-4xl font-bold text-primary mb-4">
+              <h2 className="section-title text-primary mb-4">
                 {data.imagesSection.heading}
               </h2>
               {data.imagesSection.description && (
@@ -69,7 +69,7 @@ export default async function EventsPage() {
         {data.videosSection?.videos && data.videosSection.videos.length > 0 && (
           <div className="mb-20">
             <div className="mb-8">
-              <h2 className="text-3xl sm:text-4xl font-bold text-primary mb-4">
+              <h2 className="section-title text-primary mb-4">
                 {data.videosSection.heading}
               </h2>
               {data.videosSection.description && (

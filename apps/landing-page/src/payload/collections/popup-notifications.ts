@@ -1,12 +1,17 @@
 import type { CollectionConfig } from 'payload'
+import { adminAccess, hiddenFromNonAdmin } from '../access/roles'
 
 export const PopupNotifications: CollectionConfig = {
   slug: 'popup-notifications',
   access: {
     read: () => true,
+    create: adminAccess,
+    update: adminAccess,
+    delete: adminAccess,
   },
   admin: {
     useAsTitle: 'popupName',
+    hidden: hiddenFromNonAdmin,
   },
   fields: [
     {
@@ -33,6 +38,16 @@ export const PopupNotifications: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
       required: false,
+    },
+    {
+      name: 'pdf',
+      label: 'PDF (Optional)',
+      type: 'upload',
+      relationTo: 'media',
+      required: false,
+      admin: {
+        description: 'Upload a single-page PDF to display it in place of the image above',
+      },
     },
     {
       name: 'primaryButton',

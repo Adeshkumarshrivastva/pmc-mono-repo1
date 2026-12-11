@@ -39,11 +39,11 @@ export default function ExpertsSection({ data, experts }: ExpertsSectionProps) {
 
   return (
     <section className="w-full bg-accent">
-      <div className="px-4 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-12 ">
+      <div className="px-4 sm:px-6 md:px-8 lg:px-12 section-y">
         <div className="max-w-7xl mx-auto">
-          <div className="space-y-6 sm:space-y-10 md:space-y-5 lg:space-y-15">
+          <div className="space-y-6 sm:space-y-6 md:space-y-5 lg:space-y-15">
             <div className="flex flex-col lg:flex-row lg:justify-between gap-4 sm:gap-0">
-              <h2 className="font-semibold text-xl sm:text-2xl md:text-5xl max-w-full md:max-w-2xl">{data?.title}</h2>
+              <h2 className="section-title max-w-full md:max-w-2xl">{data?.title}</h2>
               <div className="md:flex md:justify-end md:pt-2">
                 <Tabs
                   value={activeTab}
@@ -78,7 +78,7 @@ export default function ExpertsSection({ data, experts }: ExpertsSectionProps) {
                   {visibleExperts.map((expert, idx) => (
                     <div
                       key={expert.id ?? idx}
-                      className="flex flex-col sm:flex-row gap-4 sm:gap-6 lg:gap-8 bg-card p-3 rounded-2xl"
+                      className="flex flex-col sm:flex-row gap-4 sm:gap-6 lg:gap-8 bg-card p-3 rounded-2xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                     >
                       <div className="flex justify-center sm:justify-start">
                         <Image

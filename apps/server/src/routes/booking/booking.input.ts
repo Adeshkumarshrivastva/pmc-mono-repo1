@@ -8,6 +8,7 @@ export const createBookingInput = z.object({
   mode: z.enum(ServiceMode),
   patientName: z.string().min(3).max(100),
   patientEmail: z.email().optional(),
+  patientCountry: z.string().max(60).optional(),
   prebookingQnA: z
     .object({
       question: z.string(),

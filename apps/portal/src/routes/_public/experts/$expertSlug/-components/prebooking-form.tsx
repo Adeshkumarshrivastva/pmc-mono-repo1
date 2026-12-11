@@ -16,6 +16,9 @@ import { env } from '@/lib/env'
 import { loadRazorpayScript } from '@/lib/razorpay'
 import { SERVICE_MODE_CONFIG } from '@/lib/service'
 import { CURRENCY_CONFIG } from '@/lib/booking'
+import { DEFAULT_COUNTRY, DUBAI_COUNTRY, convertForCountry, useCountryPrices } from '@/lib/country-price'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type PrebookingFormProps = {
   service: InferResponseType<HonoClient['server']['experts'][':expertSlug']['service'][':serviceSlug']['$get'], 200>
@@ -35,7 +38,13 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
   invariant(service.expertId, 'expert Id must be present')
 
   const navigate = useNavigate()
-  const { getSelectedSlot, getSelectedMode } = useBooking()
+  const { getSelectedSlot, getSelectedMode, country, setCountry } = useBooking()
+  const countryPricesQuery = useCountryPrices()
+  const countryPrices = countryPricesQuery.data ?? []
+  // India stays selectable even if the admin removed its row
+  const countryNames = [...new Set([DEFAULT_COUNTRY, ...countryPrices.map((row) => row.country)])]
+  // a country typed into the URL that isn't in the list falls back to the default
+  const selectedCountry = countryNames.includes(country) ? country : DEFAULT_COUNTRY
 
   const selectedSlot = getSelectedSlot()
   invariant(selectedSlot, 'selectedSlot must be present')
@@ -67,7 +76,7 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
         const options = {
           key: env.VITE_PUBLIC_RAZORPAY_KEY_ID,
           amount: Number(data.razorpayOrder.amount),
-          currency: 'INR',
+          currency: data.razorpayOrder.currency,
           name: 'Positive Mind Care',
           prefill: { name: patientName, email: patientEmail, contact: phoneNumber },
           order_id: data.razorpayOrder.id,
@@ -117,8 +126,9 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
   const selectedDate = new Date(selectedSlot)
   const selectedMinutes = selectedDate.getUTCHours() * 60 + selectedDate.getUTCMinutes()
 
+  // Dubai pays a flat rate, so time-of-day charges don't apply there
   const applicableCharges =
-    service.additionalCharges?.filter((charge) => {
+    (selectedCountry === DUBAI_COUNTRY ? [] : service.additionalCharges)?.filter((charge) => {
       const chargeStart = new Date(charge.startTime)
       const chargeEnd = new Date(charge.endTime)
 
@@ -129,7 +139,8 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
     }) || []
 
   const additionalAmount = applicableCharges.reduce((sum, charge) => sum + charge.price, 0)
-  const totalAmount = service.price + additionalAmount
+  const convert = (amount: number) => convertForCountry(amount, service.currency, selectedCountry, countryPrices)
+  const { amount: totalAmount, currency } = convert(service.price + additionalAmount)
 
   return (
     <Form {...form}>
@@ -141,6 +152,7 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
             serviceId: service.id,
             expertId: service.expertId,
             startDateTime: `${selectedSlot.toJSON()}`,
+            patientCountry: countryPrices.length > 0 ? selectedCountry : undefined,
           })
         })}
       >
@@ -163,7 +175,7 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
           render={({ field }) => {
             return (
               <FormItem>
-                <FormLabel>Patient Email</FormLabel>
+                <FormLabel>Patient Email (booking details and meeting link are sent here)</FormLabel>
                 <FormControl>
                   <Input placeholder="" {...field} />
                 </FormControl>
@@ -185,6 +197,24 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
             )
           })()}
 
+        {countryPrices.length > 0 && (
+          <div className="space-y-2">
+            <Label htmlFor="patient-country">Country*</Label>
+            <Select value={selectedCountry} onValueChange={(value) => setCountry(value)}>
+              <SelectTrigger id="patient-country" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {countryNames.map((name) => (
+                  <SelectItem key={name} value={name}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
         {/* TODO: Render Custom Form Fields of Service */}
 
         <div className="p-4 bg-accent border rounded-md text-sm text-primary">
@@ -193,8 +223,8 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
             <div className="flex justify-between">
               <span>Service Price:</span>
               <span>
-                {CURRENCY_CONFIG[service.currency].symbol}
-                {service.price}
+                {CURRENCY_CONFIG[currency].symbol}
+                {convert(service.price).amount}
               </span>
             </div>
             {applicableCharges.length > 0 && (
@@ -203,8 +233,8 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
                   <div key={idx} className="flex justify-between text-muted-foreground">
                     <span>{charge.description}:</span>
                     <span>
-                      +{CURRENCY_CONFIG[service.currency].symbol}
-                      {charge.price}
+                      +{CURRENCY_CONFIG[currency].symbol}
+                      {convert(charge.price).amount}
                     </span>
                   </div>
                 ))}
@@ -213,7 +243,7 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
             <div className="flex justify-between font-semibold border-t pt-1.5">
               <span>Total Amount:</span>
               <span>
-                {CURRENCY_CONFIG[service.currency].symbol}
+                {CURRENCY_CONFIG[currency].symbol}
                 {totalAmount}
               </span>
             </div>
@@ -227,7 +257,7 @@ export default function PrebookingForm({ service, phoneNumber, patientName, pati
 
         <Button
           loading={createBookingMutation.isPending}
-          disabled={createBookingMutation.isPending}
+          disabled={createBookingMutation.isPending || countryPricesQuery.isPending}
           type="submit"
           className="mt-4"
         >
@@ -243,9 +273,10 @@ type CreateBookingInput = {
   expertId: string
   serviceId: string
   startDateTime: string
+  patientCountry?: string
 }
 
-async function createBooking({ formInput, expertId, serviceId, startDateTime }: CreateBookingInput) {
+async function createBooking({ formInput, expertId, serviceId, startDateTime, patientCountry }: CreateBookingInput) {
   const res = await honoClient.server.booking.create.$post({
     json: {
       patientName: formInput.patientName,
@@ -254,6 +285,7 @@ async function createBooking({ formInput, expertId, serviceId, startDateTime }: 
       expertId,
       serviceId,
       startDateTime,
+      patientCountry,
     },
   })
 

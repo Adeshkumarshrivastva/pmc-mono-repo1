@@ -12,17 +12,17 @@ type BlogCardProps = {
 export default function BlogCard({ blog }: BlogCardProps) {
   return (
     <Link href={`/blogs/${blog.slug}`} className="block">
-      <article className="relative flex flex-col w-full max-w-sm mx-auto sm:max-w-none sm:mx-0">
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
+      <article className="relative flex flex-col w-full max-w-sm mx-auto sm:max-w-none sm:mx-0 transition-transform duration-300 hover:-translate-y-1">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
           {blog?.image && (
-            <Image src={getURLFromMedia(blog.image)} alt={blog?.title ?? ''} fill className="object-cover" />
+            <Image src={getURLFromMedia(blog.image)} alt={blog?.title || 'Positive Mind Care blog'} fill className="object-cover" />
           )}
         </div>
 
         <div className="bg-card rounded-3xl p-7 -mt-10 mx-3 sm:mx-4 shadow-lg lg:absolute lg:left-3 lg:-right-6 lg:-bottom-16 lg:max-w-none lg:min-h-[160px] lg:flex lg:flex-col lg:justify-between z-10">
-          <h3 className="text-base sm:text-lg text-primary-foreground mb-4 font-medium lg:line-clamp-2 max-w-[270px]">
+          <h2 className="section-title text-primary-foreground mb-4 lg:line-clamp-2 max-w-[270px]">
             {blog.title}
-          </h3>
+          </h2>
 
           <div className="flex items-center justify-between gap-2 lg:mt-auto">
             <div className="flex-1 min-w-0">

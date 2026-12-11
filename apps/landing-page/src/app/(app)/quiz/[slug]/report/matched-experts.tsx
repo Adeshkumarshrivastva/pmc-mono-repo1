@@ -9,11 +9,16 @@ import { Button } from '@/components/ui/button'
 import { Marquee } from '@/components/ui/marquee'
 import { getFileUrl, fetchPublicExperts, type Expert } from '@/lib/experts'
 import { CURRENCY_CONFIG, DAY_MAP } from '@/lib/utils'
+import { usePrice } from '@/lib/price'
+import { useCountry } from '@/lib/country'
+import { DUBAI_SESSION_RATE } from '@/lib/dubai-rates'
 
 function ExpertGrid({ expert }: { expert: Expert }) {
   const { servicesProvided, name, slug, availability, expertise, experienceInYears } = expert
   const [selectedMode] = useState<string | 'ALL'>('ALL')
   const [showAllServices, setShowAllServices] = useState(false)
+  const formatPrice = usePrice()
+  const country = useCountry()
   const router = useRouter()
 
   const services = (servicesProvided as any[]) || []
@@ -24,7 +29,7 @@ function ExpertGrid({ expert }: { expert: Expert }) {
   const nextSlot = getNextAvailableSlot(availability as any)
 
   return (
-    <div className="bg-white rounded-3xl border border-border shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group text-left">
+    <div className="bg-white rounded-3xl border border-border shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 overflow-hidden group text-left">
       <div className="p-6 pb-4 text-slate-900">
         <div className="flex items-start gap-4 mb-4">
           <div className="relative w-36 h-40 shrink-0">
@@ -119,7 +124,11 @@ function ExpertGrid({ expert }: { expert: Expert }) {
                 <div className="flex justify-between items-start mb-1">
                   <h4 className="font-medium text-slate-900 text-sm">{service.name}</h4>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-primary">{`${CURRENCY_CONFIG[service.currency || 'INR']?.symbol || '₹'}${service.price}`}</p>
+                    <p className="text-sm font-semibold text-primary">{country === 'dubai'
+                      ? DUBAI_SESSION_RATE
+                      : (service.currency || 'INR') === 'INR'
+                      ? formatPrice(Number(service.price))
+                      : `${CURRENCY_CONFIG[service.currency]?.symbol || '₹'}${service.price}`}</p>
                     <div className="text-xs text-slate-500">{service.durationInMinutes} mins</div>
                   </div>
                 </div>

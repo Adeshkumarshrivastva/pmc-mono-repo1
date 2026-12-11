@@ -3,6 +3,7 @@ import type { ServiceMode } from '@pmc/server/src/generated/prisma/client'
 import type { InferResponseType } from 'hono'
 import { Button } from '@/components/ui/button'
 import { CURRENCY_CONFIG } from '@/lib/booking'
+import { convertForCountry, preferredCountry, useCountryPrices } from '@/lib/country-price'
 import { SERVICE_MODE_CONFIG } from '@/lib/service'
 import { type HonoClient } from '@/lib/hono-client'
 
@@ -15,6 +16,9 @@ export function ServiceCard({
   service: ExpertWithDetails['servicesProvided'][number]
   onBook: () => void
 }) {
+  const { data: countryPrices } = useCountryPrices()
+  const price = convertForCountry(service.price, service.currency, preferredCountry(), countryPrices)
+
   return (
     <div className="bg-card border border-border rounded-xl p-5 hover:shadow-md transition-all duration-200 hover:border-primary/20">
       <div className="flex justify-between items-start mb-3">
@@ -23,7 +27,7 @@ export function ServiceCard({
         </div>
         <div className="text-right ml-4 flex-shrink-0">
           <div className="text-xl font-bold text-primary">
-            {`${CURRENCY_CONFIG[service.currency].symbol} ${service.price}`}
+            {`${CURRENCY_CONFIG[price.currency].symbol} ${price.amount}`}
           </div>
 
           <div className="text-sm text-muted-foreground flex items-center gap-1 justify-end">
